@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#166653">
+  <meta name="description" content="Arrange annotation objects by priority, choose which to include, and export an ordered text file.">
+  <title>Annotation priorities</title>
+  <style>
+    :root{color-scheme:light;--bg:#f4f7f8;--paper:#fff;--ink:#1b3035;--muted:#607378;--line:#dfe8e8;--green:#176653;--green-dark:#10513f;--green-soft:#edf6f1;--danger:#a13838;--shadow:0 8px 28px rgba(25,52,55,.035);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.4}button{color:inherit}a{color:var(--green)}button,input,textarea{outline-offset:4px}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #379783}button{touch-action:manipulation}svg{width:20px;height:20px;flex-shrink:0;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}h1,h2,h3,p{margin:0}button{border:0}.shell{max-width:1256px;margin:auto;padding:0 32px}.topbar{height:88px;border-bottom:1px solid var(--line);background:#fff}.topbar-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;gap:12px;align-items:center;font-weight:650;font-size:17px;letter-spacing:-.3px}.brand-symbol{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--green);color:white}.brand-symbol svg{width:25px;height:25px}.brand small{font-size:12px;letter-spacing:1.8px;display:block;font-weight:500;color:var(--muted);margin-top:1px;text-transform:uppercase}.top-actions{display:flex;align-items:center;gap:14px}.save-status{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}.save-status svg{width:16px;height:16px;color:var(--green)}.button{min-height:42px;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s;white-space:nowrap}.button.secondary{background:white;border:1px solid var(--line)}.button.secondary:hover:not(:disabled){background:#f5f8f8;border-color:#b7ceca}.button.primary{background:var(--green);color:white;border:1px solid var(--green)}.button.primary:hover:not(:disabled){background:var(--green-dark)}.button.ghost{background:transparent;border:1px solid transparent;color:var(--muted)}.button.ghost:hover:not(:disabled){background:#e9f0ef;color:var(--ink)}.button.danger{color:var(--danger)}.button svg{width:17px;height:17px}.intro{padding:47px 0 31px;display:flex;justify-content:space-between;align-items:flex-end;gap:28px}.eyebrow{font-size:12px;font-weight:650;color:var(--green);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:12px}h1{font-size:38px;line-height:1.2;letter-spacing:-1.3px;font-weight:650}.intro p{margin-top:12px;color:var(--muted);font-size:16px}.summary{display:flex;gap:26px;padding-bottom:2px;flex-shrink:0}.summary-block{border-left:1px solid #ccdada;padding-left:22px;min-width:87px}.summary-number{font-size:27px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.8px}.summary-label{font-size:13px;color:var(--muted);margin-top:3px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:start;padding-bottom:34px}.card{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}.list-top{padding:23px 24px 19px;display:flex;align-items:center;justify-content:space-between;gap:12px}.section-title{display:flex;align-items:center;gap:10px}h2{font-size:18px;font-weight:650;letter-spacing:-.3px}.count-badge{font-size:12px;line-height:1;padding:5px 7px;background:#f0f4f4;color:var(--muted);border:1px solid #e4eaea;border-radius:5px;font-variant-numeric:tabular-nums}.text-actions{display:flex;align-items:center;gap:14px}.text-button{padding:4px 0;background:none;color:var(--green);font-weight:600;font-size:13px}.text-button:hover{text-decoration:underline}.example-note{margin:0 24px 19px;display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13px}.example-note svg{width:16px;height:16px;margin-top:2px}.list-header{background:#f8fafa;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 20px;display:grid;grid-template-columns:32px 36px minmax(120px,1fr) 98px 86px 28px;gap:7px;align-items:center;font-size:12px;color:var(--muted)}.list-header .object-heading{grid-column:2/4}.list-header .include-heading{grid-column:4}.priority-caption{font-size:11px;text-transform:uppercase;letter-spacing:.7px;padding:15px 24px 7px;color:var(--green);font-weight:600}.object-list{list-style:none;padding:0 12px 6px;margin:0;position:relative}.object-row{display:grid;grid-template-columns:32px 36px minmax(120px,1fr) 98px 86px 28px;gap:7px;align-items:center;min-height:66px;padding:8px;border:1px solid transparent;border-bottom:1px solid #edf1f1;border-radius:7px;background:white;position:relative;transition:background .15s,box-shadow .15s}.object-row:last-child{border-bottom-color:transparent}.object-row:hover,.object-row:focus-within{background:#f8faf9}.object-row.excluded{background:#fafbfb}.object-row.excluded .name-text{color:#76858a}.drag-handle{height:42px;width:32px;border-radius:6px;display:grid;place-items:center;color:#9baaaa;background:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.drag-handle:hover{background:#eaf1ef;color:var(--green)}.drag-handle svg{height:20px;width:14px;stroke:none;fill:currentColor}.rank{background:var(--green-soft);color:var(--green);border:1px solid #dcebe3;border-radius:6px;width:31px;height:30px;display:grid;place-items:center;font:500 13px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.3px}.rank.off{background:#f0f3f3;border-color:#e6ecec;color:#8b999d}.name-button{padding:8px 4px 8px 5px;border-radius:6px;background:none;text-align:start;display:flex;align-items:center;gap:8px;min-width:0;width:100%;font-size:15px;font-weight:550}.name-text{overflow-wrap:anywhere;min-width:0}.edit-icon{width:14px;height:14px;color:#8b9e9e;opacity:0;flex-shrink:0}.object-row:hover .edit-icon,.object-row:focus-within .edit-icon{opacity:1}.include-label{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;color:#536e65;min-height:42px;user-select:none}.include-label input{accent-color:var(--green);width:18px;height:18px;margin:0;cursor:pointer;flex-shrink:0}.excluded .include-label{color:#76858a}.move-controls{display:flex;gap:3px}.move-button{font-size:12px;font-weight:550;min-height:34px;padding:5px 6px;border-radius:5px;background:transparent;color:#627975}.move-button:hover:not(:disabled){background:#e6efeb;color:var(--green)}.remove-button{height:34px;width:28px;display:grid;place-items:center;border-radius:5px;background:transparent;color:#9baaaa}.remove-button:hover{background:#f8eaea;color:var(--danger)}.remove-button svg{width:15px;height:15px}.object-row.dragging{opacity:.25;background:#dceee5;border:1px dashed #35846e}.drag-ghost{position:fixed!important;z-index:20;pointer-events:none;opacity:.98!important;background:white!important;border:1px solid #37816e!important;box-shadow:0 10px 34px #173d4226;transform:rotate(.5deg);margin:0;transition:none!important}.object-row.keyboard-moving{border:2px solid var(--green);background:#f1f9f4}.drag-active,.drag-active *{cursor:grabbing!important;user-select:none!important}.add-area{padding:17px 24px 22px;border-top:1px solid var(--line);background:#fcfdfd}.add-form{display:flex;gap:9px}.input{width:100%;border:1px solid #cfdcdc;border-radius:8px;min-height:43px;padding:10px 12px;background:white;color:var(--ink);font-size:14px}.input::placeholder{color:#879797}.add-hint{font-size:12px;color:var(--muted);margin-top:9px}.field-error{color:var(--danger);font-size:13px;min-height:0;margin-top:7px}.field-error:empty{display:none}.list-footer{padding:17px 3px;color:var(--muted);font-size:13px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.keyboard-help{max-width:510px}.keyboard-help summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;color:#617a73}.keyboard-help summary::-webkit-details-marker{display:none}.keyboard-help svg{height:16px;width:16px}.keyboard-help p{padding-top:9px;font-size:13px;line-height:1.65}.kbd{border:1px solid #d2dddd;background:white;padding:0 4px;border-radius:3px;font-size:12px}.reset-button{font-size:12px;white-space:nowrap;font-weight:500;color:#70857e}.export-card{position:sticky;top:24px}.export-heading{padding:24px 24px 19px}.export-heading .eyebrow{font-size:11px;margin-bottom:8px}.export-heading p{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6}.file-preview{margin:0 18px;background:#f8faf9;border:1px solid var(--line);border-radius:8px;overflow:hidden}.file-bar{padding:12px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;font:11px ui-monospace,SFMono-Regular,Consolas,monospace;color:#59756a;background:#f0f5f2}.file-bar svg{width:15px;height:15px}.preview-list{padding:12px 14px;list-style:none;margin:0;max-height:360px;overflow:auto;counter-reset:preview}.preview-list li{counter-increment:preview;display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;padding:4px 0;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#385a4d}.preview-list li:before{content:counter(preview);color:#91a69c;text-align:right;user-select:none}.preview-name{overflow-wrap:anywhere}.preview-empty{font-size:14px;text-align:center;line-height:1.7;padding:35px 18px;color:var(--muted)}.export-footer{padding:20px 24px 24px}.export-metadata{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:15px}.export-button{width:100%;font-size:15px;min-height:48px}.export-note{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;margin-top:11px}.below-export{padding:18px 8px;display:flex;gap:10px;font-size:13px;color:#6b7f7b;line-height:1.65}.below-export svg{margin-top:2px;width:17px;height:17px;color:#718e82}.empty-state{text-align:center;padding:40px 20px 42px;color:var(--muted)}.empty-state h3{font-size:17px;color:var(--ink);margin-bottom:7px}.empty-state p{font-size:14px}.empty-icon{width:45px;height:45px;background:var(--green-soft);border-radius:10px;display:grid;place-items:center;margin:0 auto 12px;color:var(--green)}.page-footer{border-top:1px solid var(--line);padding:20px 0 27px;display:flex;justify-content:space-between;gap:18px;font-size:12px;color:#748784}.page-footer strong{font-weight:550}.storage-warning{border:1px solid #e3cfa5;background:#fff9eb;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:14px;color:#785621}dialog{width:min(530px,calc(100vw - 32px));max-height:calc(100dvh - 40px);border:1px solid var(--line);border-radius:15px;padding:27px;box-shadow:0 28px 100px #12363835;color:var(--ink);overflow:auto}dialog::backdrop{background:rgba(20,45,49,.4);backdrop-filter:blur(3px)}.dialog-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:8px}.dialog-header h2{font-size:22px}.dialog-close{display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:#f2f6f5;color:var(--muted)}.dialog-close svg{width:17px;height:17px}.dialog-description{font-size:14px;color:var(--muted);margin-bottom:19px}.field-label{font-size:14px;font-weight:600;display:block;margin-bottom:7px}textarea.input{resize:vertical;min-height:205px;line-height:1.8;font-size:15px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.radio-options{display:grid;gap:9px;margin-top:15px;font-size:14px}.radio-options label{display:flex;align-items:center;gap:8px}.radio-options input{width:17px;height:17px;accent-color:var(--green)}.replace-note{font-size:12px;color:var(--muted);margin:9px 0 0 25px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;background:#1b3d33;color:white;border:1px solid #3a6051;box-shadow:0 8px 28px #153a342b;border-radius:10px;padding:12px 18px;font-size:14px;max-width:calc(100vw - 32px);text-align:center}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+    @media(min-width:1101px){.move-controls{opacity:1}}
+    @media(max-width:1100px){.workspace{grid-template-columns:minmax(0,1fr) 300px;gap:18px}.shell{padding:0 22px}.list-top{padding:20px 16px}.example-note{margin-inline:16px}.list-header,.object-row{grid-template-columns:28px 32px minmax(85px,1fr) 80px 72px 26px;gap:4px}.object-list{padding-inline:8px}.list-header{padding-inline:16px}.name-button{font-size:14px;padding-inline:2px}.move-button{font-size:12px;padding:5px}.include-label{font-size:12px;gap:5px}.add-area{padding-inline:16px}.export-heading,.export-footer{padding-inline:20px}.file-preview{margin-inline:14px}.summary{gap:17px}.summary-block{padding-left:17px}}
+    @media(max-width:900px){.workspace{grid-template-columns:1fr}.export-card{position:static}.export-column{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px}.preview-list{max-height:270px}.summary{gap:20px}.list-header,.object-row{grid-template-columns:34px 36px minmax(120px,1fr) 115px 95px 30px;gap:8px}.name-button{font-size:16px}.include-label{font-size:14px}.move-button{font-size:13px;padding:5px 8px}.list-top{padding-inline:24px}.example-note{margin-inline:24px}.object-list{padding-inline:16px}.list-header{padding-inline:24px}.add-area{padding-inline:24px}.below-export{padding-top:26px}.topbar{height:78px}}
+    @media(max-width:620px){.shell{padding:0 16px}.topbar{height:73px}.brand{font-size:15px;gap:9px}.brand-symbol{width:34px;height:36px;border-radius:9px}.brand small{font-size:10px;letter-spacing:1.2px}.top-actions{gap:5px}.save-status{display:none}.top-actions .button{padding:8px 10px;min-height:38px;font-size:13px}.top-actions .button svg{display:none}.intro{padding:29px 0 24px;align-items:flex-start;display:block}.eyebrow{font-size:11px;margin-bottom:10px}h1{font-size:31px;letter-spacing:-1px}.intro p{font-size:15px;max-width:330px;margin-top:10px}.summary{margin-top:23px;gap:25px}.summary-block{display:flex;align-items:baseline;gap:7px;border:0;padding:0;min-width:0}.summary-number{font-size:21px}.summary-label{font-size:13px}.workspace{gap:16px}.list-top{padding:18px 16px 14px}.section-title{gap:7px}h2{font-size:17px}.text-actions{gap:10px}.text-button{font-size:12px}.example-note{margin:0 16px 16px;font-size:12px}.list-header{padding:10px 16px;grid-template-columns:26px 29px minmax(70px,1fr) 78px 25px;gap:5px}.list-header .include-heading{grid-column:4/6}.list-header .move-heading{display:none}.priority-caption{padding:13px 18px 7px;font-size:10px}.object-list{padding:0 8px 5px}.object-row{grid-template-columns:26px 29px minmax(70px,1fr) 78px 25px;grid-template-rows:auto auto;column-gap:5px;row-gap:0;padding:6px;min-height:84px}.drag-handle{grid-column:1;grid-row:1/3;height:62px;width:26px}.rank{grid-column:2;grid-row:1;width:27px;height:27px;font-size:12px}.name-button{grid-column:3;grid-row:1;font-size:15px;gap:4px;padding:6px 1px}.edit-icon{display:none}.include-label{grid-column:4;grid-row:1;font-size:12px;gap:5px;min-height:38px}.include-label input{width:19px;height:19px}.remove-button{grid-column:5;grid-row:1;width:25px;min-height:38px}.move-controls{grid-column:3/5;grid-row:2;gap:12px;align-self:start}.move-button{padding:2px 0;min-height:29px;font-size:12px;color:#6b8079}.add-area{padding:15px 16px 18px}.add-form{gap:7px}.add-form .button{padding:8px 12px}.add-form .button svg{display:none}.input{font-size:16px}.add-hint{font-size:11px}.list-footer{padding-inline:3px;gap:9px;font-size:12px}.reset-button{font-size:11px}.export-column{display:block}.export-card{border-color:#cbded2}.export-heading{padding:23px 22px 18px}.export-heading h2{font-size:20px}.export-footer{padding:20px 22px 23px}.file-preview{margin:0 18px}.file-bar{font-size:12px}.preview-list{max-height:300px;padding:13px 17px}.preview-list li{font-size:14px}.below-export{padding:16px 6px 0;font-size:12px}.page-footer{display:block;padding:18px 0 24px;font-size:11px}.page-footer span{display:block;margin-top:4px}.toast{bottom:16px;font-size:13px;width:max-content}.dialog-header h2{font-size:20px}dialog{padding:22px}.field-error{font-size:12px}}
+    .include-label,.move-button,.text-actions .text-button{font-size:14px}.move-button{padding-inline:5px}.add-hint{font-size:13px}.list-header{font-size:13px}.file-bar{font-size:12px}
+    @media(max-width:620px){.move-button{padding:2px 0;min-height:32px}.include-label{font-size:13px}.list-header{font-size:12px}.text-actions .text-button{font-size:13px}.add-hint{font-size:12px}}
+    #export-dialog .dialog-actions{flex-wrap:wrap}
+    .object-row{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+    .object-row :is(.name-button,.name-copy,.name-text,.name-hint,.rank,.drag-handle){cursor:grab;user-select:none;-webkit-user-select:none}
+    .name-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1}
+    .name-hint{font-size:14px;font-weight:400;line-height:1.5;color:#6d827b;overflow-wrap:anywhere;max-width:100%}
+    .name-button{touch-action:none;min-height:48px}
+    .object-row .include-label,.object-row .move-button,.object-row .remove-button{cursor:pointer;touch-action:pan-y}
+    .object-row button:disabled{cursor:default}
+    .object-row.excluded .name-hint{color:#81908b}
+    @media(max-width:620px){.object-row{min-height:98px}.name-hint{font-size:13px}.name-copy{gap:2px}.name-button{min-height:48px}.rank{align-self:start;margin-top:7px}.drag-handle{height:76px}.include-label,.remove-button{align-self:start}}
+    .object-row .rank{cursor:pointer;padding:0;width:34px;height:34px;min-height:34px;touch-action:none}
+    .object-row .rank:hover{background:#dcefe3;border-color:#7eaf97;box-shadow:0 0 0 2px #1766530d}
+    .object-row .rank.off:hover{background:#e8eeee;border-color:#9caeaa}
+    .order-help{font-size:13px;color:var(--muted);padding:0 24px 11px}
+    .order-help-ar{display:block;width:fit-content;max-width:100%;margin-top:4px}
+    .position-context{font-size:14px;color:var(--green);margin-bottom:16px}
+    .position-help{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
+    #position-input{max-width:140px;font-size:22px;font-weight:600;min-height:50px}
+    @media(max-width:620px){.object-row .rank{width:29px;height:32px;min-height:32px}.order-help{padding:0 18px 10px;font-size:12px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+    @media(hover:none){.edit-icon{opacity:.7}.move-controls{opacity:1}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <div class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></div>
+        <div>Annotation planner<small>Object selection</small></div>
+      </div>
+      <div class="top-actions">
+        <span class="save-status" id="save-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><span>Export to save your list</span></span>
+        <button class="button ghost" id="undo-button" type="button" disabled>Undo</button>
+        <button class="button secondary" id="paste-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6"/></svg>Paste a list</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div><div class="eyebrow">Satellite annotation</div><h1 id="page-title">Annotation priorities</h1><p>Drag a row or click its number to set its position. Check Include to add it to the export.</p></div>
+      <div class="summary" aria-label="List summary">
+        <div class="summary-block"><div class="summary-number" id="selected-count">0</div><div class="summary-label">selected</div></div>
+        <div class="summary-block"><div class="summary-number" id="skipped-count">0</div><div class="summary-label">skipped</div></div>
+      </div>
+    </section>
+    <div class="workspace">
+      <div>
+        <section class="card" aria-labelledby="object-list-title">
+          <div class="list-top">
+            <div class="section-title"><h2 id="object-list-title">Object list</h2><span class="count-badge" id="total-count">0</span></div>
+            <div class="text-actions"><button class="text-button" id="select-all" type="button">Select all</button><button class="text-button" id="deselect-all" type="button">Deselect all</button></div>
+          </div>
+          <p class="example-note" id="example-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg><span>Edit these object classes for your project. Their starting order is only an example.</span></p>
+          <div class="list-header" aria-hidden="true"><span class="object-heading">Order / object name</span><span class="include-heading">Include</span><span class="move-heading">Reorder</span></div>
+          <p class="priority-caption">Highest priority first</p><p class="order-help" id="order-help">To change the order, click a number, enter a new position, and press Enter.<span class="order-help-ar" lang="ar" dir="rtl">لتغيير الترتيب، اضغط على الرقم وأدخل الموضع الجديد، ثم اضغط <bdi lang="en" dir="ltr">Enter</bdi>.</span></p>
+          <ol class="object-list" id="object-list" aria-label="Objects in priority order" aria-describedby="list-instructions"></ol>
+          <div class="empty-state" id="empty-state" hidden><div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h9M5 18h6M18 14v8M14 18h8"/></svg></div><h3>Your list is ready to start</h3><p>Add an object below or paste a list.</p></div>
+          <div class="add-area">
+            <form class="add-form" id="add-form" novalidate>
+              <label class="sr-only" for="object-name">New object name</label>
+              <input class="input" id="object-name" name="object" placeholder="Add an object, e.g. Swimming pool" maxlength="160" autocomplete="off" dir="auto" aria-describedby="add-error">
+              <button class="button secondary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add object</button>
+            </form>
+            <p class="field-error" id="add-error" role="alert"></p>
+            <p class="add-hint">Click a number to set the order, or drag the row. Click a name to edit it.</p>
+          </div>
+        </section>
+        <div class="list-footer">
+          <details class="keyboard-help"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M11 9h.01M15 9h.01M7 12h.01M11 12h.01M15 12h.01M7 15h10"/></svg>Ways to reorder</summary><p id="list-instructions">Click a row number, enter a new position, then press Enter or Move object. Positions count all objects, including unchecked ones. You can also drag a row from its name, number, or empty space. On a touch screen, hold a row briefly to drag it, or swipe to scroll. Checkboxes and buttons work with a normal click or tap. You can also use Up and Down. With the handle focused, press <span class="kbd">Space</span> to pick up an object, use the arrow keys to move it, and press <span class="kbd">Space</span> again to drop. Press <span class="kbd">Esc</span> to cancel.</p></details>
+          <button class="text-button reset-button" id="reset-button" type="button">Restore examples</button>
+        </div>
+      </div>
+      <aside class="export-column" aria-label="Export your priority list">
+        <section class="card export-card">
+          <div class="export-heading"><div class="eyebrow">Your annotation list</div><h2>Ready to export</h2><p>Selected objects, in priority order.<br>Only their names go into the file.</p></div>
+          <div class="file-preview">
+            <div class="file-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5M8 12h8M8 16h6"/></svg>annotation_priorities.txt</div>
+            <ol class="preview-list" id="preview-list" aria-label="Text export preview"></ol>
+            <p class="preview-empty" id="preview-empty" hidden>Select at least one object to export.</p>
+          </div>
+          <div class="export-footer">
+            <div class="export-metadata"><span id="export-count">0 objects</span><span>Plain text (.txt)</span></div>
+            <button class="button primary export-button" id="export-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15v5h14v-5M8 4h8v8H8zM10 8h4"/></svg>Export .txt</button>
+            <p class="export-note">One object per line. First line = highest priority.</p>
+          </div>
+        </section>
+        <div class="below-export"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><p id="local-note">Your changes last for this visit. Export your list before closing or refreshing the page.</p></div>
+      </aside>
+    </div>
+    <footer class="page-footer"><strong>Set the order. Keep the focus.</strong><span>Unchecked objects stay in your list and are left out of the export.</span></footer>
+  </main>
+  <dialog id="paste-dialog" aria-labelledby="paste-title" aria-describedby="paste-description">
+    <form id="paste-form" novalidate>
+      <div class="dialog-header"><h2 id="paste-title">Paste your object list</h2><button class="dialog-close" type="button" data-close="paste-dialog" aria-label="Close paste dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <p class="dialog-description" id="paste-description">Enter one object name per line. Blank lines and repeated names are skipped.</p>
+      <label class="field-label" for="paste-input">Object names</label><textarea class="input" id="paste-input" placeholder="Building&#10;Road&#10;Bridge" dir="auto" maxlength="165000" aria-describedby="paste-error"></textarea>
+      <div class="radio-options"><label><input type="radio" name="paste-mode" value="append" checked>Add to the current list</label><label><input type="radio" name="paste-mode" value="replace">Replace the current list</label></div>
+      <p class="replace-note">New objects are included by default. You can undo a replacement.</p>
+      <p class="field-error" id="paste-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button ghost" type="button" data-close="paste-dialog">Cancel</button><button class="button primary" type="submit" id="paste-submit">Add objects</button></div>
+    </form>
+  </dialog>
+  <dialog id="position-dialog" aria-labelledby="position-title" aria-describedby="position-description">
+    <form id="position-form" novalidate>
+      <div class="dialog-header"><h2 id="position-title">Set order number</h2><button class="dialog-close" type="button" data-close="position-dialog" aria-label="Close order dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <p class="dialog-description" id="position-description">Move <strong id="position-object-name" dir="auto"></strong> to a new position.</p>
+      <p class="position-context" id="position-context"></p>
+      <label class="field-label" for="position-input">Position in the full list</label>
+      <input class="input" id="position-input" type="number" min="1" step="1" inputmode="numeric" required autocomplete="off" aria-describedby="position-help position-error">
+      <p class="position-help" id="position-help">Positions count all objects, including unchecked ones.</p>
+      <p class="field-error" id="position-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button ghost" type="button" data-close="position-dialog">Cancel</button><button class="button primary" type="submit">Move object</button></div>
+    </form>
+  </dialog>
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" novalidate>
+      <div class="dialog-header"><h2 id="edit-title">Edit object name</h2><button class="dialog-close" type="button" data-close="edit-dialog" aria-label="Close edit dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <p class="dialog-description">This name will appear in your exported list.</p>
+      <label class="field-label" for="edit-input">Object name</label><input class="input" id="edit-input" maxlength="160" dir="auto" autocomplete="off" aria-describedby="edit-error">
+      <p class="field-error" id="edit-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button ghost" type="button" data-close="edit-dialog">Cancel</button><button class="button primary" type="submit">Save name</button></div>
+    </form>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-header"><h2 id="reset-title">Restore the example list?</h2><button class="dialog-close" type="button" data-close="reset-dialog" aria-label="Close restore dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <p class="dialog-description">This replaces your current objects and priority order with the starting examples. You can undo this change.</p>
+    <div class="dialog-actions"><button class="button ghost" type="button" data-close="reset-dialog">Cancel</button><button class="button primary" id="confirm-reset" type="button">Restore examples</button></div>
+  </dialog>
+  <dialog id="export-dialog" aria-labelledby="export-title" aria-describedby="export-description">
+    <div class="dialog-header"><h2 id="export-title">Export your priority list</h2><button class="dialog-close" type="button" data-close="export-dialog" aria-label="Close export dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <p class="dialog-description" id="export-description">A text download has been requested. If it does not start, copy the names below into a .txt file.</p>
+    <label class="field-label" for="export-text">Ordered object names</label><textarea class="input" id="export-text" readonly dir="auto" spellcheck="false"></textarea>
+    <div class="dialog-actions"><button class="button ghost" type="button" data-close="export-dialog">Done</button><button class="button secondary" id="copy-export" type="button">Copy names</button><button class="button primary" id="download-again" type="button">Download .txt</button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p style="padding:20px;text-align:center">Enable JavaScript in your browser to arrange and export the object list.</p></noscript>
+  <script>
+  (function(){
+    'use strict';
+    const MAX_ITEMS=1000;
+    const EXAMPLES=[
+  {
+    "name": "Unpaved road / dirt track",
+    "hint": "طريق ترابي / مسار مركبات"
+  },
+  {
+    "name": "Caravan / portable cabin",
+    "hint": "كرفان / غرفة متنقلة"
+  },
+  {
+    "name": "Tent",
+    "hint": "خيمة"
+  },
+  {
+    "name": "Pickup truck",
+    "hint": "بيك أب"
+  },
+  {
+    "name": "Storage tank",
+    "hint": "خزان"
+  },
+  {
+    "name": "Light-duty truck",
+    "hint": "دينا / شاحنة نقل خفيفة"
+  },
+  {
+    "name": "Shipping container",
+    "hint": "حاوية شحن"
+  },
+  {
+    "name": "Small boat",
+    "hint": "قارب / سفينة صغيرة"
+  },
+  {
+    "name": "Large vessel",
+    "hint": "سفينة كبيرة"
+  },
+  {
+    "name": "Cargo stockpile",
+    "hint": "بضائع مكدسة"
+  },
+  {
+    "name": "Cargo ship",
+    "hint": "سفينة شحن"
+  },
+  {
+    "name": "Solar panel",
+    "hint": "لوح طاقة شمسية"
+  },
+  {
+    "name": "Building",
+    "hint": "مبنى"
+  },
+  {
+    "name": "Tree",
+    "hint": "شجرة"
+  },
+  {
+    "name": "Heavy truck",
+    "hint": "شاحنة ثقيلة"
+  },
+  {
+    "name": "Paved road (asphalt)",
+    "hint": "طريق مسفلت"
+  },
+  {
+    "name": "Bridge",
+    "hint": "جسر"
+  },
+  {
+    "name": "Car",
+    "hint": "سيارة"
+  },
+  {
+    "name": "Water body",
+    "hint": "مسطح مائي"
+  },
+  {
+    "name": "Bus",
+    "hint": "حافلة"
+  },
+  {
+    "name": "Parking area",
+    "hint": "موقف سيارات"
+  },
+  {
+    "name": "Sports field",
+    "hint": "ملعب رياضي"
+  }
+];
+    const $=function(id){return document.getElementById(id);};
+    const uid=function(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'obj-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);};
+    const cleanName=function(s){return String(s).replace(/\s+/gu,' ').trim();};
+    const comparable=function(s){return s.normalize('NFKC').toLocaleLowerCase();};
+    const makeItem=function(name,hint){return {id:uid(),name:name,hint:typeof hint==='string'?hint:'',included:true};};
+    const fresh=function(){return EXAMPLES.map(function(entry){return makeItem(entry.name,entry.hint);});};
+    const clone=function(value){return JSON.parse(JSON.stringify(value));};
+    const icons={
+      handle:'<svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.3"/><circle cx="9" cy="4" r="1.3"/><circle cx="3" cy="10" r="1.3"/><circle cx="9" cy="10" r="1.3"/><circle cx="3" cy="16" r="1.3"/><circle cx="9" cy="16" r="1.3"/></svg>',
+      edit:'<svg class="edit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11-6 1 1-6L15 4ZM13 6l5 5"/></svg>',
+      remove:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>'
+    };
+    let items=fresh(),examplesNotice=true,history=[],editId=null,positionId=null,toastTimer,announceTimer;
+    let drag=null,keyboardDrag=null,suppressClickUntil=0;
+    function announce(message){clearTimeout(announceTimer);$('announcer').textContent='';announceTimer=setTimeout(function(){$('announcer').textContent=message;},30);}
+    function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(function(){$('toast').hidden=true;},3400);announce(message);}
+    function remember(){history.push({items:clone(items),examplesNotice:examplesNotice});if(history.length>30)history.shift();}
+    function commit(message){render();if(message)announce(message);}
+    function textButton(action,label,className){
+      const button=document.createElement('button');button.type='button';button.className=className;button.dataset.action=action;button.textContent=label;return button;
+    }
+    function focusItem(id,action){
+      const row=$('object-list').querySelector('[data-id="'+id+'"]');
+      if(!row)return;
+      let target=row.querySelector('[data-action="'+action+'"]');
+      if(!target||target.disabled)target=row.querySelector('[data-action="drag"]');
+      if(target)target.focus({preventScroll:true});
+    }
+    function focusState(){
+      const focused=document.activeElement,row=focused&&focused.closest('.object-row');
+      return row?{id:row.dataset.id,action:focused.dataset.action}:null;
+    }
+    function selectedItems(){return items.filter(function(item){return item.included;});}
+    function exportText(){return selectedItems().map(function(item){return item.name;}).join('\n')+(selectedItems().length?'\n':'');}
+    function renderSummary(){
+      const selected=selectedItems();
+      $('selected-count').textContent=selected.length;
+      $('skipped-count').textContent=items.length-selected.length;
+      $('total-count').textContent=items.length;
+      $('export-count').textContent=selected.length+' object'+(selected.length===1?'':'s');
+      $('export-button').disabled=selected.length===0;
+      $('preview-empty').hidden=selected.length!==0;
+      $('preview-list').hidden=selected.length===0;
+      $('empty-state').hidden=items.length!==0;
+      $('example-note').hidden=!examplesNotice;
+      $('select-all').disabled=items.length===0||selected.length===items.length;
+      $('deselect-all').disabled=selected.length===0;
+      $('undo-button').disabled=history.length===0;
+      const fragment=document.createDocumentFragment();
+      selected.forEach(function(item){const li=document.createElement('li'),span=document.createElement('span');span.className='preview-name';span.dir='auto';span.textContent=item.name;li.append(span);fragment.append(li);});
+      $('preview-list').replaceChildren(fragment);
+    }
+    function updateOrderBadge(badge,item,index){
+      badge.textContent=String(index+1).padStart(2,'0');
+      badge.setAttribute('aria-label','Set order number for '+item.name);
+      badge.title='List position '+(index+1)+' of '+items.length+'. Click to move or drag to reorder.';
+    }
+    function updateRanks(){
+      const byId=new Map(items.map(function(item){return [item.id,item];}));
+      Array.from($('object-list').children).forEach(function(row,index){
+        const item=byId.get(row.dataset.id);if(!item)return;
+        updateOrderBadge(row.querySelector('.rank'),item,index);
+        row.querySelector('[data-action="up"]').disabled=index===0;
+        row.querySelector('[data-action="down"]').disabled=index===items.length-1;
+      });
+      renderSummary();
+    }
+    function render(){
+      const priorFocus=focusState(),fragment=document.createDocumentFragment();
+      items.forEach(function(item,index){
+        const row=document.createElement('li');row.className='object-row'+(item.included?'':' excluded');row.dataset.id=item.id;row.title='Drag anywhere on this row to reorder';
+        if(keyboardDrag&&keyboardDrag.id===item.id)row.classList.add('keyboard-moving');
+        const handle=textButton('drag','','drag-handle');handle.innerHTML=icons.handle;handle.setAttribute('aria-label','Reorder '+item.name);handle.title='Drag to reorder. Space and arrow keys also work.';handle.setAttribute('aria-pressed',String(!!keyboardDrag&&keyboardDrag.id===item.id));
+        const badge=textButton('position','','rank'+(item.included?'':' off'));badge.setAttribute('aria-haspopup','dialog');badge.setAttribute('aria-describedby','order-help');updateOrderBadge(badge,item,index);
+        const nameButton=textButton('rename','','name-button'),nameCopy=document.createElement('span'),nameSpan=document.createElement('span');nameCopy.className='name-copy';nameSpan.textContent=item.name;nameSpan.dir='auto';nameSpan.className='name-text';nameCopy.append(nameSpan);if(item.hint){const hint=document.createElement('span');hint.className='name-hint';hint.dir='auto';hint.lang='ar';hint.textContent=item.hint;nameCopy.append(hint);}nameButton.append(nameCopy);nameButton.insertAdjacentHTML('beforeend',icons.edit);nameButton.setAttribute('aria-label','Rename '+item.name);nameButton.title='Drag to reorder, or click to edit the name';
+        const label=document.createElement('label');label.className='include-label';const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=item.included;checkbox.dataset.action='include';checkbox.setAttribute('aria-label','Include '+item.name+' in annotation');const labelText=document.createElement('span');labelText.textContent='Include';label.append(checkbox,labelText);label.title='Include in annotation';
+        const movement=document.createElement('div');movement.className='move-controls';
+        const up=textButton('up','Up','move-button'),down=textButton('down','Down','move-button');up.disabled=index===0;down.disabled=index===items.length-1;up.setAttribute('aria-label','Move '+item.name+' up');down.setAttribute('aria-label','Move '+item.name+' down');movement.append(up,down);
+        const remove=textButton('remove','','remove-button');remove.innerHTML=icons.remove;remove.setAttribute('aria-label','Remove '+item.name);remove.title='Remove object';
+        row.append(handle,badge,nameButton,label,movement,remove);fragment.append(row);
+      });
+      $('object-list').replaceChildren(fragment);renderSummary();
+      if(priorFocus)focusItem(priorFocus.id,priorFocus.action);
+    }
+    function nameError(name,ignoreId){
+      if(!name)return 'Enter an object name.';
+      if(name.length>160)return 'Use 160 characters or fewer for each name.';
+      if(items.some(function(item){return item.id!==ignoreId&&comparable(item.name)===comparable(name);}))return 'That object is already in the list.';
+      return '';
+    }
+    function moveItem(id,direction,save){
+      const index=items.findIndex(function(item){return item.id===id;}),next=index+direction;
+      if(index<0||next<0||next>=items.length)return;
+      if(save)remember();
+      const item=items.splice(index,1)[0];items.splice(next,0,item);
+      render();
+      announce(item.name+' moved to position '+(next+1)+' of '+items.length+'.');
+    }
+    function openPositionDialog(id){
+      const index=items.findIndex(function(item){return item.id===id;});if(index<0)return;
+      positionId=id;$('position-object-name').textContent=items[index].name;
+      $('position-context').textContent='Current position: '+(index+1)+' of '+items.length+'.';
+      $('position-input').max=String(items.length);$('position-input').value=String(index+1);
+      $('position-help').textContent='Enter a whole number from 1 to '+items.length+'. Positions count all objects, including unchecked ones.';
+      $('position-error').textContent='';$('position-input').removeAttribute('aria-invalid');
+      $('position-dialog').showModal();$('position-input').focus();$('position-input').select();
+    }
+    $('position-form').addEventListener('submit',function(event){
+      event.preventDefault();const input=$('position-input'),target=input.valueAsNumber;
+      if(!Number.isInteger(target)||target<1||target>items.length){
+        $('position-error').textContent='Enter a whole number from 1 to '+items.length+'.';input.setAttribute('aria-invalid','true');input.focus();input.select();return;
+      }
+      const index=items.findIndex(function(item){return item.id===positionId;});if(index<0){$('position-dialog').close();return;}
+      const item=items[index],id=item.id;
+      if(index!==target-1){remember();items.splice(index,1);items.splice(target-1,0,item);render();}
+      $('position-dialog').close();focusItem(id,'position');
+      const row=$('object-list').querySelector('[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'nearest'});
+      toast(item.name+(index===target-1?' is already at position ':' moved to position ')+target+'.');
+    });
+    $('position-input').addEventListener('input',function(){$('position-error').textContent='';$('position-input').removeAttribute('aria-invalid');});
+    $('object-list').addEventListener('change',function(event){
+      if(event.target.dataset.action!=='include')return;
+      finishKeyboard(false);
+      const row=event.target.closest('.object-row'),item=items.find(function(entry){return entry.id===row.dataset.id;});
+      remember();item.included=event.target.checked;commit(item.name+(item.included?' included in annotation.':' excluded from export.'));
+    });
+    $('object-list').addEventListener('click',function(event){
+      if(drag&&drag.active){event.preventDefault();event.stopImmediatePropagation();return;}
+      if(event.detail!==0&&performance.now()<suppressClickUntil){
+        event.preventDefault();event.stopImmediatePropagation();suppressClickUntil=0;
+      }
+    },true);
+    $('object-list').addEventListener('click',function(event){
+      const control=event.target.closest('[data-action]');if(!control)return;
+      const row=control.closest('.object-row');if(!row)return;
+      const id=row.dataset.id,item=items.find(function(entry){return entry.id===id;});
+      const action=control.dataset.action;
+      if(action==='include')return;
+      if(action==='drag'){
+        if(keyboardDrag&&keyboardDrag.id===id){finishKeyboard(false);return;}
+        if(keyboardDrag)finishKeyboard(false);
+        keyboardDrag={id:id,before:clone(items),examplesNotice:examplesNotice};render();focusItem(id,'drag');announce(item.name+' picked up. Use arrow keys to move. Press Space to drop or Escape to cancel.');return;
+      }
+      finishKeyboard(false);
+      if(action==='up'||action==='down'){moveItem(id,action==='up'?-1:1,true);focusItem(id,action);return;}
+      if(action==='position'){openPositionDialog(id);return;}
+      if(action==='rename'){editId=id;$('edit-input').value=item.name;$('edit-error').textContent='';$('edit-dialog').showModal();$('edit-input').focus();$('edit-input').select();return;}
+      if(action==='remove'){
+        const index=items.findIndex(function(entry){return entry.id===id;});remember();items.splice(index,1);commit();toast(item.name+' removed. Use Undo to bring it back.');
+        if(items.length)focusItem(items[Math.min(index,items.length-1)].id,'remove');else $('object-name').focus();
+      }
+    });
+    function finishKeyboard(cancel){
+      if(!keyboardDrag)return;
+      const state=keyboardDrag;keyboardDrag=null;
+      const changed=items.some(function(item,index){return state.before[index].id!==item.id;});
+      if(cancel)items=state.before;
+      else if(changed){history.push({items:state.before,examplesNotice:state.examplesNotice});if(history.length>30)history.shift();}
+      render();focusItem(state.id,'drag');
+      announce(cancel?'Move cancelled.':changed?'Priority order updated.':'Object dropped.');
+    }
+    $('object-list').addEventListener('keydown',function(event){
+      const handle=event.target.closest('[data-action="drag"]');if(!handle)return;
+      const id=handle.closest('.object-row').dataset.id;
+      if(event.key==='Escape'&&keyboardDrag){event.preventDefault();finishKeyboard(true);return;}
+      if((event.key==='ArrowUp'||event.key==='ArrowDown')&&keyboardDrag&&keyboardDrag.id===id){
+        event.preventDefault();moveItem(id,event.key==='ArrowUp'?-1:1,false);focusItem(id,'drag');const row=$('object-list').querySelector('[data-id="'+id+'"]');row.scrollIntoView({block:'nearest'});return;
+      }
+      if((event.key==='Home'||event.key==='End')&&keyboardDrag&&keyboardDrag.id===id){
+        event.preventDefault();const index=items.findIndex(function(item){return item.id===id;}),item=items.splice(index,1)[0];if(event.key==='Home')items.unshift(item);else items.push(item);render();focusItem(id,'drag');announce(item.name+' moved to '+(event.key==='Home'?'the first':'the last')+' position.');return;
+      }
+      if(event.key==='Tab'&&keyboardDrag)finishKeyboard(false);
+    });
+    const dragSurface=$('object-list');
+    function captureDragPointer(pointerId){try{dragSurface.setPointerCapture(pointerId);}catch(error){}}
+    $('object-list').addEventListener('pointerdown',function(event){
+      if(event.button!==0||event.isPrimary===false||drag)return;
+      suppressClickUntil=0;
+      const targetRow=event.target.closest('.object-row');if(!targetRow)return;
+      const scrollOnly=!!event.target.closest('input,textarea,select,label,a,[contenteditable="true"],button:not([data-action="drag"]):not([data-action="rename"]):not([data-action="position"])');
+      if(scrollOnly&&event.pointerType!=='touch')return;
+      const targetId=targetRow.dataset.id;
+      const row=dragSurface.querySelector('[data-id="'+targetId+'"]');if(!row)return;
+      const handle=row.querySelector('[data-action="drag"]');
+      drag={id:targetId,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,lastY:event.clientY,before:clone(items),examplesNotice:examplesNotice,active:false,mode:'pending',touch:event.pointerType==='touch',scrollOnly:scrollOnly,row:row,handle:handle,ghost:null,frame:null,holdTimer:null};
+      if(drag.touch&&!drag.scrollOnly){
+        const state=drag;
+        drag.holdTimer=setTimeout(function(){if(drag===state&&drag.mode==='pending')beginDrag();},260);
+      }
+    });
+    function beginDrag(){
+      if(!drag||drag.active)return;
+      clearTimeout(drag.holdTimer);
+      if(keyboardDrag){
+        const id=drag.id;finishKeyboard(false);
+        drag.row=dragSurface.querySelector('[data-id="'+id+'"]');
+        if(!drag.row){endDrag(true);return;}
+        drag.handle=drag.row.querySelector('[data-action="drag"]');drag.before=clone(items);
+      }
+      drag.mode='drag';
+      const box=drag.row.getBoundingClientRect();drag.active=true;drag.offsetY=drag.startY-box.top;
+      const ghost=drag.row.cloneNode(true);ghost.classList.add('drag-ghost');ghost.classList.remove('dragging');ghost.setAttribute('aria-hidden','true');ghost.removeAttribute('data-id');ghost.style.width=box.width+'px';ghost.style.left=box.left+'px';ghost.style.top=(drag.y-drag.offsetY)+'px';ghost.querySelectorAll('button,input').forEach(function(control){control.tabIndex=-1;});
+      document.body.append(ghost);drag.ghost=ghost;drag.row.classList.add('dragging');document.body.classList.add('drag-active');
+      captureDragPointer(drag.pointerId);
+      announce('Moving object. Release to set its position.');drag.frame=requestAnimationFrame(dragFrame);
+    }
+    function placeDrag(){
+      if(!drag||!drag.active)return;
+      drag.ghost.style.top=(drag.y-drag.offsetY)+'px';
+      const others=Array.from($('object-list').children).filter(function(row){return row!==drag.row;});
+      const next=others.find(function(row){const box=row.getBoundingClientRect();return drag.y<box.top+box.height/2;});
+      let moved=false;
+      if(next){if(drag.row.nextElementSibling!==next){$('object-list').insertBefore(drag.row,next);moved=true;}}
+      else if($('object-list').lastElementChild!==drag.row){$('object-list').append(drag.row);moved=true;}
+      if(!moved)return;
+      const byId=new Map(items.map(function(item){return [item.id,item];}));
+      items=Array.from($('object-list').children).map(function(row){return byId.get(row.dataset.id);});
+      updateRanks();
+    }
+    function dragFrame(){
+      if(!drag||!drag.active)return;
+      const edge=80,height=window.innerHeight;
+      let scroll=0;if(drag.y<edge)scroll=-Math.ceil((edge-drag.y)/5);else if(drag.y>height-edge)scroll=Math.ceil((drag.y-height+edge)/5);
+      if(scroll){window.scrollBy(0,scroll);placeDrag();}
+      drag.frame=requestAnimationFrame(dragFrame);
+    }
+    window.addEventListener('pointermove',function(event){
+      if(!drag||event.pointerId!==drag.pointerId)return;
+      const previousY=drag.y;drag.x=event.clientX;drag.y=event.clientY;
+      const distance=Math.hypot(drag.x-drag.startX,drag.y-drag.startY);
+      if(drag.touch&&drag.mode==='pending'&&distance>8){
+        clearTimeout(drag.holdTimer);drag.mode='scroll';captureDragPointer(drag.pointerId);
+      }
+      if(drag.mode==='scroll'){event.preventDefault();window.scrollBy(0,previousY-drag.y);return;}
+      if(!drag.active&&!drag.touch&&distance>5)beginDrag();
+      if(drag.active){event.preventDefault();placeDrag();}
+    },{passive:false});
+    function endDrag(cancel){
+      if(!drag)return;
+      const current=drag;drag=null;clearTimeout(current.holdTimer);
+      try{dragSurface.releasePointerCapture(current.pointerId);}catch(error){}
+      if(!current.active){if(current.mode==='scroll')suppressClickUntil=performance.now()+500;return;}
+      cancelAnimationFrame(current.frame);if(current.ghost)current.ghost.remove();document.body.classList.remove('drag-active');
+      const changed=items.some(function(item,index){return item.id!==current.before[index].id;});
+      if(cancel)items=current.before;
+      else if(changed){history.push({items:current.before,examplesNotice:current.examplesNotice});if(history.length>30)history.shift();}
+      suppressClickUntil=performance.now()+400;render();focusItem(current.id,'drag');
+      const position=items.findIndex(function(item){return item.id===current.id;});announce(cancel?'Move cancelled.':items[position].name+' placed at position '+(position+1)+'.');
+    }
+    window.addEventListener('pointerup',function(event){if(drag&&drag.pointerId===event.pointerId)endDrag(false);});
+    window.addEventListener('pointercancel',function(event){if(drag&&drag.pointerId===event.pointerId)endDrag(true);});
+    window.addEventListener('blur',function(){if(drag)endDrag(true);if(keyboardDrag)finishKeyboard(false);});
+    document.addEventListener('keydown',function(event){
+      if(!drag)return;
+      if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();endDrag(true);return;}
+      if(drag.active&&(event.key===' '||event.key==='Enter')){event.preventDefault();event.stopImmediatePropagation();}
+    },true);
+    $('add-form').addEventListener('submit',function(event){
+      event.preventDefault();finishKeyboard(false);const name=cleanName($('object-name').value),error=nameError(name);
+      if(error){$('add-error').textContent=error;$('object-name').focus();return;}
+      if(items.length>=MAX_ITEMS){$('add-error').textContent='This list can contain up to 1,000 objects.';return;}
+      remember();items.push(makeItem(name));$('object-name').value='';$('add-error').textContent='';commit();toast(name+' added at the end of the list.');$('object-name').focus();
+    });
+    $('object-name').addEventListener('input',function(){$('add-error').textContent='';});
+    $('edit-form').addEventListener('submit',function(event){
+      event.preventDefault();const name=cleanName($('edit-input').value),error=nameError(name,editId);
+      if(error){$('edit-error').textContent=error;return;}
+      const item=items.find(function(entry){return entry.id===editId;});if(!item)return;
+      if(name!==item.name){remember();item.name=name;item.hint='';commit();}
+      $('edit-dialog').close();focusItem(editId,'rename');toast('Object name saved.');
+    });
+    $('select-all').addEventListener('click',function(){finishKeyboard(false);remember();items.forEach(function(item){item.included=true;});commit('All objects included.');});
+    $('deselect-all').addEventListener('click',function(){finishKeyboard(false);remember();items.forEach(function(item){item.included=false;});commit('All objects excluded. Select an object to export.');});
+    $('undo-button').addEventListener('click',function(){finishKeyboard(false);if(!history.length)return;const previous=history.pop();items=previous.items;examplesNotice=previous.examplesNotice;commit();toast('Last change undone.');});
+    $('paste-button').addEventListener('click',function(){finishKeyboard(false);$('paste-error').textContent='';$('paste-dialog').showModal();$('paste-input').focus();});
+    document.querySelectorAll('input[name="paste-mode"]').forEach(function(radio){radio.addEventListener('change',function(){$('paste-submit').textContent=radio.value==='replace'?'Replace list':'Add objects';});});
+    $('paste-form').addEventListener('submit',function(event){
+      event.preventDefault();const raw=$('paste-input').value.split(/\r\n|\r|\n/u).map(cleanName).filter(Boolean);
+      if(!raw.length){$('paste-error').textContent='Enter at least one object name.';return;}
+      if(raw.some(function(name){return name.length>160;})){$('paste-error').textContent='Each name must be 160 characters or fewer.';return;}
+      const replacing=document.querySelector('input[name="paste-mode"]:checked').value==='replace';
+      const seen=new Set(replacing?[]:items.map(function(item){return comparable(item.name);}));
+      const additions=[];raw.forEach(function(name){const key=comparable(name);if(!seen.has(key)){seen.add(key);additions.push(makeItem(name));}});
+      if(!additions.length){$('paste-error').textContent='All of these objects are already in your list.';return;}
+      if((replacing?0:items.length)+additions.length>MAX_ITEMS){$('paste-error').textContent='This list can contain up to 1,000 objects.';return;}
+      remember();items=replacing?additions:items.concat(additions);examplesNotice=false;commit();$('paste-dialog').close();$('paste-input').value='';
+      const skipped=raw.length-additions.length;toast(additions.length+' object'+(additions.length===1?'':'s')+(replacing?' loaded.':' added.')+(skipped?' '+skipped+' repeated name'+(skipped===1?'':'s')+' skipped.':''));
+    });
+    $('reset-button').addEventListener('click',function(){finishKeyboard(false);$('reset-dialog').showModal();});
+    $('confirm-reset').addEventListener('click',function(){remember();items=fresh();examplesNotice=true;commit();$('reset-dialog').close();toast('Example objects restored.');});
+    document.querySelectorAll('[data-close]').forEach(function(button){button.addEventListener('click',function(){$(button.dataset.close).close();});});
+    document.querySelectorAll('dialog').forEach(function(dialog){dialog.addEventListener('click',function(event){if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();});});
+    function downloadText(text){
+      try{
+        const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+        link.href=url;link.download='annotation_priorities.txt';($('export-dialog').open?$('export-dialog'):document.body).append(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
+      }catch(error){$('export-description').textContent='Copy the names below into a text file and save it as annotation_priorities.txt.';}
+    }
+    $('export-button').addEventListener('click',function(){
+      finishKeyboard(false);const text=exportText();if(!text)return;
+      $('export-text').value=text;
+      $('export-description').textContent='A text download has been requested. If it does not start, copy the names below into a .txt file.';
+      $('export-dialog').showModal();downloadText(text);
+      announce('Your ordered object names are ready to export.');
+    });
+    $('download-again').addEventListener('click',function(){downloadText($('export-text').value);});
+    $('copy-export').addEventListener('click',async function(){
+      const field=$('export-text');
+      try{
+        if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(field.value);
+        $('export-description').textContent='Names copied. Paste them into a text file and save it as annotation_priorities.txt.';
+      }catch(error){
+        field.focus();field.select();field.setSelectionRange(0,field.value.length);
+        $('export-description').textContent='Text selected. Press Ctrl+C on Windows or Command+C on Mac, then paste into a .txt file.';
+      }
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>
