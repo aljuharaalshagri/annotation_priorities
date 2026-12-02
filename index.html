@@ -34,12 +34,8 @@
     .position-help{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
     #position-input{max-width:140px;font-size:22px;font-weight:600;min-height:50px}
     @media(max-width:620px){.object-row .rank{width:29px;height:32px;min-height:32px}.order-help{padding:0 18px 10px;font-size:12px}}
-    .shared-panel{border:1px solid #cedfd8;border-radius:13px;background:#f7fbf8;padding:21px 24px;margin-bottom:24px}
-    .shared-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.shared-heading h2{font-size:17px}.shared-heading p{font-size:14px;color:var(--muted);margin-top:5px}.shared-ar{width:fit-content;max-width:100%;line-height:1.7}
-    .shared-badge{flex-shrink:0;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:600;background:#e5f1e9;color:var(--green)}.shared-panel[data-state="dirty"] .shared-badge{background:#fff0cd;color:#805a19}.shared-panel[data-state="error"] .shared-badge{background:#fae8e6;color:var(--danger)}
-    .shared-message{font-size:13px;color:#526b61;line-height:1.6;margin-top:12px}.shared-panel[data-state="error"] .shared-message{color:var(--danger)}.shared-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:15px}.shared-actions .text-button{margin-inline:5px}
-    .shared-repo{font-size:12px;color:var(--muted);margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 16px}.shared-repo a{text-underline-offset:3px}.token-help{font-size:13px;color:var(--muted);line-height:1.65;margin-top:16px}.token-help summary{cursor:pointer;color:var(--green);font-weight:600}.token-help p{padding-top:8px}#reload-dialog .dialog-actions{flex-wrap:wrap}
-    @media(max-width:620px){.shared-panel{padding:18px 16px;margin-bottom:18px}.shared-heading{display:block}.shared-heading p{font-size:13px}.shared-badge{display:inline-block;margin-top:12px}.shared-actions{gap:8px}.shared-actions .button{font-size:13px;padding:9px 12px}.shared-repo{display:grid;gap:7px}}
+    .sync-panel{border:1px solid #cddfd5;border-radius:12px;padding:19px 23px;margin-bottom:24px;background:#f5faf6}.sync-heading{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}.sync-heading h2{font-size:17px}.sync-heading p{font-size:14px;line-height:1.65;color:var(--muted);margin-top:5px}.sync-ar{width:fit-content;max-width:100%}.sync-state{font-size:13px;font-weight:600;border-radius:18px;padding:5px 11px;white-space:nowrap;background:#e6f0e9;color:var(--green)}.sync-panel[data-state="pending"] .sync-state{background:#fff0cd;color:#805a19}.sync-panel[data-state="error"] .sync-state{background:#fae8e6;color:var(--danger)}.sync-message{font-size:14px;line-height:1.6;color:var(--muted);margin-top:10px}.sync-panel[data-state="error"] .sync-message{color:var(--danger)}.sync-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:11px}.sync-actions .text-button{font-size:13px}.setup-help{font-size:14px;line-height:1.75;color:var(--muted);margin-top:13px}.setup-help summary{cursor:pointer;font-weight:600;color:var(--green)}.setup-help p{margin-top:9px}.workspace.is-locked{opacity:.65}#sync-recovery-dialog .dialog-actions{flex-wrap:wrap}
+    @media(max-width:620px){.sync-panel{padding:16px;margin-bottom:18px}.sync-heading{display:block}.sync-state{display:inline-block;margin-top:10px}.sync-heading p,.sync-message{font-size:13px}.sync-actions .button{font-size:13px;padding:8px 12px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
     @media(hover:none){.edit-icon{opacity:.7}.move-controls{opacity:1}}
   </style>
@@ -52,7 +48,7 @@
         <div>Annotation planner<small>Object selection</small></div>
       </div>
       <div class="top-actions">
-        <span class="save-status" id="save-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><span id="save-status-text">Loading shared list…</span></span>
+        <span class="save-status" id="save-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span id="save-status-text">Connecting...</span></span>
         <button class="button ghost" id="undo-button" type="button" disabled>Undo</button>
         <button class="button secondary" id="paste-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6"/></svg>Paste a list</button>
       </div>
@@ -66,13 +62,13 @@
         <div class="summary-block"><div class="summary-number" id="skipped-count">0</div><div class="summary-label">skipped</div></div>
       </div>
     </section>
-    <section class="shared-panel" aria-labelledby="shared-title" aria-describedby="shared-help">
-      <div class="shared-heading"><div><h2 id="shared-title">Shared team list</h2><p id="shared-help">Save your changes to GitHub so everyone can load the same list.</p><p class="shared-ar" lang="ar" dir="rtl">قائمة مشتركة للجميع. بعد التعديل اضغط <bdi lang="en" dir="ltr">Save to GitHub</bdi> لحفظ النسخة المشتركة.</p></div><span class="shared-badge" id="shared-state" role="status">Loading…</span></div>
-      <p class="shared-message" id="shared-message" role="status">Getting the saved priority order from GitHub.</p>
-      <div class="shared-actions"><button class="button primary" id="save-shared" type="button" disabled>Save to GitHub</button><button class="button secondary" id="reload-shared" type="button" disabled>Load latest</button><button class="button ghost" id="connect-github" type="button">Connect to edit</button><button class="button ghost" id="disconnect-github" type="button" hidden>Disconnect</button><button class="text-button" id="download-draft" type="button">Download draft</button></div>
-      <p class="shared-repo"><a href="https://github.com/aljuharaalshagri/annotation_priorities/blob/main/priorities.json" target="_blank" rel="noopener noreferrer">View shared file on GitHub</a><span id="github-connection">Reading is open to everyone. Saving requires repository write access.</span></p>
+    <section class="sync-panel" id="sync-panel" aria-labelledby="sync-title">
+      <div class="sync-heading"><div><h2 id="sync-title">Shared priority list</h2><p>Anyone with this link can edit. Changes save and appear for everyone automatically.</p><p class="sync-ar" lang="ar" dir="rtl">أي شخص يفتح الرابط يقدر يعدّل. التغييرات تُحفظ تلقائيًا وتظهر للجميع.</p></div><span class="sync-state" id="sync-state" role="status">Connecting...</span></div>
+      <p class="sync-message" id="sync-message" role="status">Loading the shared list.</p>
+      <div class="sync-actions"><button class="button secondary" id="retry-sync" type="button" hidden>Reconnect</button><button class="button secondary" id="recover-shared" type="button" hidden>Review shared version</button><button class="text-button" id="backup-draft" type="button">Download a backup</button></div>
+      <details class="setup-help" id="setup-help" hidden><summary>One-time setup for the page owner</summary><p>Create a Firebase web app, enable Anonymous authentication, and create a Cloud Firestore database. Publish the supplied rules, then replace <code>FIREBASE_CONFIG = null</code> in this HTML with your Firebase web configuration. Follow <code>SETUP.md</code> in the download. No ChatGPT plugin is needed.</p><p lang="ar" dir="rtl">هذا الإعداد لصاحبة الصفحة مرة واحدة. بعده، المستخدمون يفتحون الرابط ويعدّلون مباشرة بدون تسجيل دخول.</p></details>
     </section>
-    <div class="workspace">
+    <div class="workspace" id="editing-area">
       <div>
         <section class="card" aria-labelledby="object-list-title">
           <div class="list-top">
@@ -113,27 +109,16 @@
             <p class="export-note">One object per line. First line = highest priority.</p>
           </div>
         </section>
-        <div class="below-export"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><p id="local-note">Save to GitHub updates the shared list, including unchecked objects and Arabic descriptions. Export .txt downloads only the selected names.</p></div>
+        <div class="below-export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><p id="local-note">Order, Arabic descriptions, and Include choices save automatically to the shared list. Export .txt downloads only the selected names. Wait for All changes saved before closing.</p></div>
       </aside>
     </div>
     <footer class="page-footer"><strong>Set the order. Keep the focus.</strong><span>Unchecked objects stay in your list and are left out of the export.</span></footer>
   </main>
-  <dialog id="github-dialog" aria-labelledby="github-title" aria-describedby="github-description">
-    <form id="github-form" novalidate>
-      <div class="dialog-header"><h2 id="github-title">Connect to save</h2><button class="dialog-close" type="button" data-close="github-dialog" aria-label="Close GitHub connection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-      <p class="dialog-description" id="github-description">Use your own GitHub token with permission to edit this repository. It stays in memory until you disconnect or close this page.</p>
-      <label class="field-label" for="github-token">GitHub personal access token</label><input class="input" id="github-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="github-token-help github-error" placeholder="Paste your token here">
-      <p class="position-help" id="github-token-help">For the repository owner: create a fine-grained token, select <strong>annotation_priorities</strong>, and allow <strong>Contents: Read and write</strong>. Choose an expiration date.</p>
-      <p class="position-help"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token on GitHub</a></p>
-      <details class="token-help"><summary>Saving as a repository collaborator</summary><p>GitHub currently requires a classic token for collaborators on a repository owned by another personal account. Its <strong>public_repo</strong> scope is broader than this one repository. Use your own account with write access; never share the owner's token. <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub token guidance</a></p></details>
-      <p class="field-error" id="github-error" role="alert"></p>
-      <div class="dialog-actions"><button class="button ghost" type="button" data-close="github-dialog">Cancel</button><button class="button primary" id="github-submit" type="submit">Connect</button></div>
-    </form>
-  </dialog>
-  <dialog id="reload-dialog" aria-labelledby="reload-title">
-    <div class="dialog-header"><h2 id="reload-title">Load the shared version?</h2><button class="dialog-close" type="button" data-close="reload-dialog" aria-label="Close load dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-    <p class="dialog-description">Your unsaved changes will be replaced only after the latest list loads successfully. Download your draft first if you want to keep it.</p>
-    <div class="dialog-actions"><button class="button ghost" type="button" data-close="reload-dialog">Cancel</button><button class="button secondary" id="download-before-reload" type="button">Download draft</button><button class="button primary" id="confirm-reload" type="button">Load shared version</button></div>
+  <dialog id="sync-recovery-dialog" aria-labelledby="sync-recovery-title">
+    <div class="dialog-header"><h2 id="sync-recovery-title">Review the shared version</h2><button class="dialog-close" type="button" data-close="sync-recovery-dialog" aria-label="Close shared version dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <p class="dialog-description">Some changes could not be combined with another person's edits. Your draft is still here. Download it first if you need a copy, then use the shared version and reapply your changes.</p>
+    <p class="dialog-description">Using the shared version discards your unsaved changes on this page. It does not change the shared list.</p>
+    <div class="dialog-actions"><button class="button ghost" type="button" data-close="sync-recovery-dialog">Cancel</button><button class="button secondary" id="backup-before-recovery" type="button">Download draft</button><button class="button primary" id="confirm-recovery" type="button">Use shared version</button></div>
   </dialog>
   <dialog id="paste-dialog" aria-labelledby="paste-title" aria-describedby="paste-description">
     <form id="paste-form" novalidate>
@@ -184,6 +169,239 @@
   <script>
   (function(){
     'use strict';
+    // Shared-list merge and validation logic.
+function createSyncEngine() {
+  'use strict';
+  var FORMAT = 'annotation-priorities-realtime';
+  var VERSION = 1;
+  var MAX_ITEMS = 1000;
+  var MAX_RECEIPTS = 64;
+  var MAX_BYTES = 850000;
+  var SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
+  var hasOwn = function (value, key) { return Object.prototype.hasOwnProperty.call(value, key); };
+  var isRecord = function (value) { return !!value && typeof value === 'object' && !Array.isArray(value); };
+
+  function invalid(message) {
+    var error = new Error(message);
+    error.name = 'SyncValidationError';
+    error.code = 'invalid-sync-data';
+    return error;
+  }
+
+  function conflict(message) {
+    var error = new Error(message);
+    error.name = 'SyncConflictError';
+    error.code = 'sync-conflict';
+    return error;
+  }
+
+  function checkId(value, label) {
+    if (typeof value !== 'string' || !SAFE_ID.test(value)) throw invalid((label || 'Object ID') + ' is invalid.');
+    return value;
+  }
+
+  function cleanName(value) { return value.replace(/\s+/gu, ' ').trim(); }
+  function nameKey(value) { return value.normalize('NFKC').toLowerCase(); }
+
+  function copyItem(value) {
+    if (!isRecord(value)) throw invalid('Each object must be an object record.');
+    checkId(value.id, 'Object ID');
+    if (typeof value.name !== 'string' || typeof value.hint !== 'string' || typeof value.included !== 'boolean') {
+      throw invalid('Each object needs a name, an Arabic description, and a boolean selection.');
+    }
+    var name = cleanName(value.name);
+    if (!name || name.length > 160 || value.hint.length > 320) throw invalid('An object name or description is empty or too long.');
+    return { id: value.id, name: name, hint: value.hint, included: value.included };
+  }
+
+  function copyItems(values) {
+    if (!Array.isArray(values) || values.length > MAX_ITEMS) throw invalid('The list must contain at most 1,000 objects.');
+    var ids = new Set(), names = new Set();
+    return values.map(function (entry) {
+      var item = copyItem(entry), key = nameKey(item.name);
+      if (ids.has(item.id)) throw invalid('The list contains a repeated object ID.');
+      if (names.has(key)) throw invalid('The list contains a repeated object name.');
+      ids.add(item.id); names.add(key);
+      return item;
+    });
+  }
+
+  function checkSize(value) {
+    var json;
+    try { json = JSON.stringify(value); }
+    catch (error) { throw invalid('The board contains data that cannot be saved.'); }
+    if (new TextEncoder().encode(json).length > MAX_BYTES) throw invalid('The board is too large to save. Reduce the number or length of the objects.');
+  }
+
+  function validateBoard(value) {
+    if (!isRecord(value) || value.format !== FORMAT || value.version !== VERSION) throw invalid('The shared board format is not supported.');
+    if (!Number.isSafeInteger(value.revision) || value.revision < 0) throw invalid('The board revision is invalid.');
+    if (typeof value.examplesNotice !== 'boolean') throw invalid('The board notice value is invalid.');
+    if (!Array.isArray(value.recentMutations) || value.recentMutations.length > MAX_RECEIPTS) throw invalid('The board mutation receipts are invalid.');
+    var receiptSet = new Set();
+    var receipts = value.recentMutations.map(function (id) {
+      checkId(id, 'Mutation ID');
+      if (receiptSet.has(id)) throw invalid('The board contains a repeated mutation receipt.');
+      receiptSet.add(id); return id;
+    });
+    if (hasOwn(value, 'updatedBy') && (typeof value.updatedBy !== 'string' || value.updatedBy.length > 160)) throw invalid('The board updater is invalid.');
+    // The adapter owns update metadata. Preserve Firestore Timestamp objects or
+    // ISO strings without depending on the Firebase SDK in this pure engine.
+    var board = {
+      format: FORMAT, version: VERSION, revision: value.revision,
+      examplesNotice: value.examplesNotice, items: copyItems(value.items),
+      recentMutations: receipts,
+      updatedAt: hasOwn(value, 'updatedAt') ? value.updatedAt : null,
+      updatedBy: hasOwn(value, 'updatedBy') ? value.updatedBy : ''
+    };
+    checkSize(board);
+    return board;
+  }
+
+  function fingerprint(value) {
+    if (!isRecord(value) || typeof value.examplesNotice !== 'boolean') throw invalid('The fingerprint source is invalid.');
+    return JSON.stringify({ format: FORMAT, version: VERSION, examplesNotice: value.examplesNotice, items: copyItems(value.items) });
+  }
+
+  function sameItem(a, b) {
+    return a.id === b.id && a.name === b.name && a.hint === b.hint && a.included === b.included;
+  }
+
+  function applyOperation(board, op, originalRevision, originalFingerprint) {
+    if (!isRecord(op) || typeof op.type !== 'string') throw invalid('An operation is invalid.');
+    if (op.type === 'patch') {
+      if (!Array.isArray(op.changes) || op.changes.length > MAX_ITEMS) throw invalid('A field patch is invalid.');
+      var byId = new Map(board.items.map(function (item) { return [item.id, item]; }));
+      op.changes.forEach(function (change) {
+        if (!isRecord(change) || !isRecord(change.fields)) throw invalid('A field patch is invalid.');
+        var item = byId.get(checkId(change.id, 'Changed object ID'));
+        if (!item) throw conflict('An object you edited was removed by another editor. Load the latest list before trying again.');
+        Object.keys(change.fields).forEach(function (field) {
+          if (field !== 'name' && field !== 'hint' && field !== 'included') throw invalid('A field patch contains an unsupported field.');
+          var value = change.fields[field];
+          if (field === 'included' ? typeof value !== 'boolean' : typeof value !== 'string') throw invalid('A field patch contains an invalid value.');
+          item[field] = value;
+        });
+      });
+    } else if (op.type === 'add') {
+      if (!Array.isArray(op.items) || op.items.length > MAX_ITEMS) throw invalid('The added objects are invalid.');
+      var existing = new Map(board.items.map(function (item) { return [item.id, item]; }));
+      op.items.forEach(function (entry) {
+        var item = copyItem(entry), prior = existing.get(item.id);
+        if (prior) {
+          if (!sameItem(prior, item)) throw conflict('An added object ID already belongs to a different object.');
+          return;
+        }
+        board.items.push(item); existing.set(item.id, item);
+      });
+    } else if (op.type === 'remove') {
+      if (!Array.isArray(op.ids) || op.ids.length > MAX_ITEMS) throw invalid('The removed object IDs are invalid.');
+      var removed = new Set(op.ids.map(function (id) { return checkId(id, 'Removed object ID'); }));
+      board.items = board.items.filter(function (item) { return !removed.has(item.id); });
+    } else if (op.type === 'move') {
+      var id = checkId(op.id, 'Moved object ID');
+      if (op.edge !== 'start' && op.edge !== 'end' && op.edge !== 'between') throw invalid('The move destination is invalid.');
+      var beforeId = op.beforeId == null ? null : checkId(op.beforeId, 'Destination object ID');
+      var afterId = op.afterId == null ? null : checkId(op.afterId, 'Destination object ID');
+      if (beforeId === id || afterId === id) throw invalid('An object cannot be its own move destination.');
+      var index = board.items.findIndex(function (item) { return item.id === id; });
+      if (index < 0) throw conflict('The object you moved was removed by another editor.');
+      var moved = board.items.splice(index, 1)[0], destination;
+      if (op.edge === 'start') destination = 0;
+      else if (op.edge === 'end') destination = board.items.length;
+      else {
+        destination = beforeId === null ? -1 : board.items.findIndex(function (item) { return item.id === beforeId; });
+        if (destination < 0) {
+          var afterIndex = afterId === null ? -1 : board.items.findIndex(function (item) { return item.id === afterId; });
+          if (afterIndex < 0) throw conflict('The destination objects were removed. Choose a new position in the latest list.');
+          destination = afterIndex + 1;
+        }
+      }
+      board.items.splice(destination, 0, moved);
+    } else if (op.type === 'replace') {
+      if (!Number.isSafeInteger(op.expectedRevision) || typeof op.expectedFingerprint !== 'string') throw invalid('The replacement guard is invalid.');
+      if (op.expectedRevision !== originalRevision || op.expectedFingerprint !== originalFingerprint) {
+        throw conflict('The shared list changed before this replacement. Load the latest list before replacing it.');
+      }
+      if (typeof op.examplesNotice !== 'boolean') throw invalid('The replacement notice is invalid.');
+      board.items = copyItems(op.items); board.examplesNotice = op.examplesNotice;
+    } else if (op.type === 'notice') {
+      if (typeof op.value !== 'boolean') throw invalid('The notice operation is invalid.');
+      board.examplesNotice = op.value;
+    } else {
+      throw invalid('This operation type is not supported.');
+    }
+  }
+
+  function applyBatch(inputBoard, envelopes) {
+    var board = validateBoard(inputBoard);
+    if (!Array.isArray(envelopes)) throw invalid('The operation queue is invalid.');
+    var originalRevision = board.revision, originalFingerprint = fingerprint(board);
+    var known = new Set(board.recentMutations), applied = [];
+    envelopes.forEach(function (envelope) {
+      if (!isRecord(envelope)) throw invalid('An operation envelope is invalid.');
+      checkId(envelope.id, 'Mutation ID');
+      if (known.has(envelope.id)) return;
+      if (!Number.isSafeInteger(envelope.baseRevision) || envelope.baseRevision < 0 || !Array.isArray(envelope.ops)) throw invalid('An operation envelope is invalid.');
+      if (envelope.baseRevision > originalRevision) throw conflict('This change refers to a newer board revision. Load the latest list.');
+      if (originalRevision - envelope.baseRevision >= MAX_RECEIPTS) throw conflict('This change is too old to retry safely. Load the latest list before editing again.');
+      envelope.ops.forEach(function (op) { applyOperation(board, op, originalRevision, originalFingerprint); });
+      // Validate after the complete envelope, so atomic renames and name reuse
+      // after a removal are supported. Invalid envelopes never escape partially.
+      try { board.items = copyItems(board.items); }
+      catch (error) {
+        if (error.code === 'invalid-sync-data' && /repeated object name/.test(error.message)) {
+          throw conflict('An object with that name already exists in the latest shared list.');
+        }
+        throw error;
+      }
+      known.add(envelope.id); applied.push(envelope.id);
+    });
+    if (applied.length) {
+      if (originalRevision >= Number.MAX_SAFE_INTEGER) throw invalid('The board revision cannot be increased.');
+      board.revision = originalRevision + 1;
+      board.recentMutations = board.recentMutations.concat(applied).slice(-MAX_RECEIPTS);
+    }
+    checkSize(board);
+    return board;
+  }
+
+  function makePatch(beforeItems, afterItems) {
+    var before = copyItems(beforeItems), after = copyItems(afterItems);
+    var beforeById = new Map(before.map(function (item) { return [item.id, item]; }));
+    var afterById = new Map(after.map(function (item) { return [item.id, item]; }));
+    var removed = before.filter(function (item) { return !afterById.has(item.id); }).map(function (item) { return item.id; });
+    var added = [], changes = [];
+    after.forEach(function (item) {
+      var previous = beforeById.get(item.id);
+      if (!previous) { added.push(item); return; }
+      var fields = {};
+      ['name', 'hint', 'included'].forEach(function (field) { if (previous[field] !== item[field]) fields[field] = item[field]; });
+      if (Object.keys(fields).length) changes.push({ id: item.id, fields: fields });
+    });
+    var ops = [];
+    if (removed.length) ops.push({ type: 'remove', ids: removed });
+    if (changes.length) ops.push({ type: 'patch', changes: changes });
+    if (added.length) ops.push({ type: 'add', items: added });
+    return ops;
+  }
+
+  return { fingerprint: fingerprint, validateBoard: validateBoard, applyBatch: applyBatch, makePatch: makePatch, conflict: conflict };
+}
+
+    // OWNER TODO: Replace null with the web configuration object from your Firebase project.
+    // This is public web app configuration. Never paste an admin key or service-account JSON here.
+    const FIREBASE_CONFIG = {
+  "projectId": "annotation-priorities",
+  "appId": "1:414592850940:web:588f2ef4785e83bc03f079",
+  "storageBucket": "annotation-priorities.firebasestorage.app",
+  "apiKey": "AIzaSyA7Dxatyxjbs13QvFOtq4hisogF5PsG2Tc",
+  "authDomain": "annotation-priorities.firebaseapp.com",
+  "messagingSenderId": "414592850940",
+  "projectNumber": "414592850940",
+  "version": "2"
+};
+    const FIREBASE_SDK_VERSION='13.4.0';
     const MAX_ITEMS=1000;
     const EXAMPLES=[
   {
@@ -289,145 +507,176 @@
     };
     let items=fresh(),examplesNotice=true,history=[],editId=null,positionId=null,toastTimer,announceTimer;
     let drag=null,keyboardDrag=null,suppressClickUntil=0;
-    const SHARED={owner:'aljuharaalshagri',repo:'annotation_priorities',branch:'main',path:'priorities.json'};
-    const STATE_FORMAT='annotation-priorities',STATE_VERSION=1,MAX_SHARED_BYTES=900000;
-    const sharedUrl='https://api.github.com/repos/'+SHARED.owner+'/'+SHARED.repo+'/contents/'+SHARED.path;
-    const shared={sha:null,baseline:null,dirty:false,revision:0,busy:'',error:'',blocked:false,pending:null,savedAt:''};
-    let githubToken='',saveAfterConnect=false;
-    function sharedSnapshot(sourceItems,sourceNotice){return {format:STATE_FORMAT,version:STATE_VERSION,examplesNotice:sourceNotice===undefined?examplesNotice:sourceNotice,items:(sourceItems||items).map(function(item){return {name:item.name,hint:item.hint,included:item.included};})};}
-    function fingerprint(value){return JSON.stringify({format:value.format,version:value.version,examplesNotice:value.examplesNotice,items:value.items.map(function(item){return {name:item.name,hint:item.hint,included:item.included};})});}
-    function validateShared(value){
-      if(!value||typeof value!=='object'||value.format!==STATE_FORMAT||value.version!==STATE_VERSION||!Array.isArray(value.items)||typeof value.examplesNotice!=='boolean')throw new Error('The shared file has an unsupported format. Your current list has been kept.');
-      if(value.items.length>MAX_ITEMS)throw new Error('The shared file contains more than 1,000 objects.');
-      const seen=new Set(),validated=value.items.map(function(item){
-        if(!item||typeof item.name!=='string'||typeof item.hint!=='string'||typeof item.included!=='boolean')throw new Error('The shared file contains an invalid object.');
-        const name=cleanName(item.name),hint=cleanName(item.hint),key=comparable(name);
-        if(!name||name.length>160||hint.length>320||seen.has(key))throw new Error('The shared file contains an invalid or repeated name.');
-        seen.add(key);return {name:name,hint:hint,included:item.included};
-      });
-      return {format:STATE_FORMAT,version:STATE_VERSION,examplesNotice:value.examplesNotice,items:validated,savedAt:typeof value.savedAt==='string'&&!Number.isNaN(Date.parse(value.savedAt))?value.savedAt:''};
+    const engine=createSyncEngine();
+    const sync={ready:false,connecting:false,serverConfirmed:false,server:null,pending:[],saving:false,adapter:null,error:'',blocked:false,listenerFailed:false,timer:null,retryTimer:null,retryDelay:2000,connectTimer:null};
+    const ownMutations=new Set();
+    let viewBase=null,firebaseSession=null;
+    function currentView(){return {items:clone(items),examplesNotice:examplesNotice};}
+    function hasConfiguration(){return !!FIREBASE_CONFIG&&['apiKey','projectId','authDomain','appId'].every(function(key){return typeof FIREBASE_CONFIG[key]==='string'&&FIREBASE_CONFIG[key].trim();});}
+    function canReplace(){return sync.ready&&sync.serverConfirmed&&!sync.listenerFailed&&!sync.connecting&&!sync.pending.length&&!sync.saving&&!sync.blocked;}
+    function busyInteraction(){return !!drag||!!keyboardDrag||['edit-dialog','position-dialog','paste-dialog','reset-dialog'].some(function(id){return $(id).open;});}
+    function syncErrorMessage(error){
+      const code=String(error&&error.code||'');
+      if(code==='sync-conflict'||code==='invalid-sync-data')return error.message;
+      if(/permission-denied|unauthorized-domain/.test(code))return 'Shared access was denied. The page owner needs to check the Firebase rules and project setup.';
+      if(/operation-not-allowed|admin-restricted-operation/.test(code))return 'Anonymous access is not enabled. The page owner needs to enable it in Firebase Authentication.';
+      if(/invalid-api-key|invalid-app|project-not-found|configuration-not-found/.test(code))return 'The Firebase configuration is incomplete or invalid. Check the one-time setup.';
+      if(/resource-exhausted|too-many-requests|quota/.test(code))return 'The shared service has reached its request limit. Your pending changes are still in this page.';
+      return 'The connection to the shared list was interrupted. Keep this page open while it reconnects, or download a backup.';
     }
-    function encodeContent(text){const bytes=new TextEncoder().encode(text);if(bytes.length>MAX_SHARED_BYTES)throw new Error('This list is too large to save. Download a draft and reduce the list.');let binary='';bytes.forEach(function(byte){binary+=String.fromCharCode(byte);});return btoa(binary);}
-    function decodeContent(content){if(typeof content!=='string'||content.length>MAX_SHARED_BYTES*1.5)throw new Error('The shared file is too large or unreadable.');const binary=atob(content.replace(/\s/g,'')),bytes=Uint8Array.from(binary,function(c){return c.charCodeAt(0);});if(bytes.length>MAX_SHARED_BYTES)throw new Error('The shared file is too large.');return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
-    function updateSharedUI(){
-      let label,kind='clean',message;
-      if(shared.busy){label=shared.busy==='load'?'Loading…':shared.busy==='save'?'Saving…':'Checking save…';message=shared.busy==='load'?'Getting the saved priority order from GitHub.':shared.busy==='save'?'Saving a copy of this list. Further edits will remain unsaved.':'Checking whether GitHub received your last save.';}
-      else if(shared.pending){label='Save needs checking';kind='error';message=shared.error||'The save result is uncertain. Check its status before saving again.';}
-      else if(shared.blocked){label='Load latest to continue';kind='error';message=shared.error;}
-      else if(shared.error){label=shared.sha?'Could not connect':'Shared list not loaded';kind='error';message=shared.error;}
-      else if(shared.dirty){label='Unsaved changes';kind='dirty';message=shared.sha?'These changes are only in this page. Save to GitHub to update the shared list.':'Load the shared list before saving. Download this draft if you want to keep it.';}
-      else if(shared.sha){label='Saved on GitHub';message='You are viewing the loaded shared version. Use Load latest to check for changes from others.';if(shared.savedAt)message+=' Last saved: '+new Date(shared.savedAt).toLocaleString()+'.';}
-      else{label='Shared list not loaded';kind='error';message='Load the shared list before saving changes.';}
-      $('shared-state').textContent=label;$('save-status-text').textContent=label;$('shared-message').textContent=message;
-      document.querySelector('.shared-panel').dataset.state=kind;
-      $('save-shared').textContent=shared.pending?'Check save status':'Save to GitHub';
-      $('save-shared').disabled=!!shared.busy||shared.blocked||!shared.sha||(!shared.dirty&&!shared.pending);
-      $('reload-shared').disabled=!!shared.busy;$('connect-github').disabled=!!shared.busy;$('disconnect-github').disabled=!!shared.busy;
-      $('connect-github').hidden=!!githubToken;$('disconnect-github').hidden=!githubToken;
-      $('github-connection').textContent=githubToken?'Token connected for this page only.':'Reading is open to everyone. Saving requires repository write access.';
+    function updateSyncUI(){
+      let label='Connecting...',message='Loading the shared list.',state='pending';
+      if(!hasConfiguration()){label='Setup needed';state='error';message='Shared saving is not configured yet. The page owner needs to complete the one-time Firebase setup.';}
+      else if(sync.blocked){label='Changes need review';state='error';message=sync.error+' Your draft has been kept.';}
+      else if(!navigator.onLine){label='Offline';message=sync.pending.length?'Changes are waiting in this page. Leave it open so they can save when the connection returns.':'Waiting for an internet connection.';}
+      else if(sync.saving){label='Saving...';message='Saving your latest change. You can keep editing.';}
+      else if(sync.error){label=sync.ready?'Connection interrupted':'Could not connect';state='error';message=sync.error;}
+      else if(sync.listenerFailed){label='Connection interrupted';state='error';message='Live updates have stopped. Use Reconnect to receive changes from other visitors.';}
+      else if(sync.pending.length){label='Changes waiting to sync';message='Your changes will save automatically.';}
+      else if(sync.ready&&sync.serverConfirmed){label='All changes saved';state='saved';message='Changes from other visitors appear automatically. Export .txt whenever you need a copy of the selected names.';}
+      else if(sync.ready){label='Reconnecting...';message='Checking the shared connection. Keep this page open.';}
+      $('sync-state').textContent=label;$('save-status-text').textContent=label;$('sync-message').textContent=message;$('sync-panel').dataset.state=state;
+      $('setup-help').hidden=hasConfiguration();
+      $('retry-sync').hidden=!hasConfiguration()||(!sync.error&&!sync.listenerFailed);$('retry-sync').disabled=sync.connecting||sync.saving;
+      $('recover-shared').hidden=!sync.blocked||!sync.server;$('recover-shared').disabled=sync.saving||sync.connecting;
+      $('editing-area').inert=!sync.ready;$('editing-area').classList.toggle('is-locked',!sync.ready);
+      $('paste-button').disabled=!sync.ready||sync.blocked;
+      $('undo-button').disabled=history.length===0||!canReplace();
+      $('reset-button').disabled=!canReplace();
+      const replacing=document.querySelector('input[name="paste-mode"][value="replace"]');replacing.disabled=!canReplace();
     }
-    function refreshDirty(){const provisional=drag&&drag.active?drag:keyboardDrag;const current=provisional?sharedSnapshot(provisional.before,provisional.examplesNotice):sharedSnapshot();shared.dirty=shared.baseline===null||fingerprint(current)!==shared.baseline;updateSharedUI();}
-    function markDirty(){shared.revision++;refreshDirty();}
-    function apiError(status,headers){
-      const error=new Error('GitHub could not complete the request. Try again.');error.status=status;
-      if(status===401)error.message='GitHub rejected the token. Disconnect and connect again with a valid token.';
-      else if(status===403&&headers.get('x-ratelimit-remaining')==='0')error.message='GitHub\'s request limit was reached. Wait before loading or saving again.';
-      else if(status===403)error.message='GitHub did not allow this request. Check repository write permission, token permissions, and branch rules.';
-      else if(status===404)error.message='The shared file could not be found or accessed. Check priorities.json on the main branch and your access.';
-      else if(status===409||status===422)error.message='GitHub could not save this version. A newer list may exist, or a repository rule may block the update. Your draft has been kept. Download it before loading the latest version.';
-      else if(status===429)error.message='GitHub is limiting requests. Wait before trying again.';
-      else if(status>=500)error.message='GitHub is temporarily unavailable. Your draft has been kept.';
-      return error;
-    }
-    async function requestShared(method,body){
-      const controller=new AbortController(),timer=setTimeout(function(){controller.abort();},20000);
-      const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'};
-      if(githubToken)headers.Authorization='Bearer '+githubToken;
-      if(body)headers['Content-Type']='application/json';
+    function failSync(error,block){sync.error=syncErrorMessage(error);sync.blocked=sync.blocked||!!block;updateSyncUI();}
+    function reconcileView(){
+      if(!sync.server||sync.blocked||busyInteraction()){updateSyncUI();return;}
       try{
-        const response=await fetch(sharedUrl+(method==='GET'?'?ref='+encodeURIComponent(SHARED.branch):''),{method:method,headers:headers,body:body?JSON.stringify(body):undefined,signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'error'});
-        if(!response.ok)throw apiError(response.status,response.headers);
-        return await response.json();
-      }catch(error){if(error.status)throw error;const safeError=new Error('Could not reach GitHub. Check your connection and try again.');safeError.uncertain=method==='PUT';throw safeError;}
-      finally{clearTimeout(timer);}
+        const projected=engine.applyBatch(sync.server,sync.pending),next={items:projected.items,examplesNotice:projected.examplesNotice};
+        const changed=engine.fingerprint(currentView())!==engine.fingerprint(next);
+        items=clone(next.items);examplesNotice=next.examplesNotice;viewBase=currentView();
+        if(history.length&&history[history.length-1].after&&history[history.length-1].after!==engine.fingerprint(viewBase))history=[];
+        if(changed)render();else renderSummary();
+      }catch(error){failSync(error,true);}
+      updateSyncUI();
     }
-    async function readShared(){
-      const data=await requestShared('GET');
-      if(!data||data.type!=='file'||data.encoding!=='base64'||typeof data.sha!=='string'||!/^[a-f0-9]{40,64}$/i.test(data.sha))throw new Error('GitHub returned an unreadable shared file. Your current list has been kept.');
-      let parsed;try{parsed=JSON.parse(decodeContent(data.content));}catch(error){throw new Error('The shared file is not valid UTF-8 JSON or is too large. Your current list has been kept.');}
-      return {sha:data.sha,value:validateShared(parsed)};
+    function acceptBoard(value){
+      let board;try{board=engine.validateBoard(value);}catch(error){failSync(error,true);return;}
+      if(sync.server&&board.revision<sync.server.revision)return;
+      const previous=sync.server,newer=!previous||board.revision>previous.revision;
+      const lastId=board.recentMutations[board.recentMutations.length-1];
+      if(previous&&newer&&!ownMutations.has(lastId))history=[];
+      sync.server=board;sync.ready=true;sync.serverConfirmed=!sync.listenerFailed;
+      const receipts=new Set(board.recentMutations),lengthBefore=sync.pending.length;
+      sync.pending=sync.pending.filter(function(entry){return !receipts.has(entry.id);});
+      if(sync.pending.length<lengthBefore&&!sync.blocked){sync.error='';sync.retryDelay=2000;}
+      clearTimeout(sync.connectTimer);reconcileView();
+      if(sync.pending.length&&!sync.saving&&!sync.blocked)scheduleSave(200);
     }
-    function settleReorder(){if(drag)endDrag(false);if(keyboardDrag)finishKeyboard(false);}
-    async function loadShared(){
-      if(shared.busy)return;settleReorder();
-      const revision=shared.revision;shared.busy='load';updateSharedUI();
+    function enqueueChange(meta){
+      if(!sync.ready||!viewBase)return;
+      const before=viewBase,after=currentView();
+      if(engine.fingerprint(before)===engine.fingerprint(after)){reconcileView();return;}
       try{
-        const loaded=await readShared();
-        if(shared.revision!==revision||drag||keyboardDrag||['edit-dialog','position-dialog','paste-dialog','reset-dialog'].some(function(id){return $(id).open;}))throw new Error('You edited the list while it was loading. Your draft has been kept. Download it or use Load latest again.');
-        items=loaded.value.items.map(function(item){return Object.assign(makeItem(item.name,item.hint),{included:item.included});});examplesNotice=loaded.value.examplesNotice;history=[];
-        shared.sha=loaded.sha;shared.baseline=fingerprint(loaded.value);shared.dirty=false;shared.error='';shared.blocked=false;shared.pending=null;shared.savedAt=loaded.value.savedAt;shared.revision++;
-        render();announce('Shared priority list loaded.');
-      }catch(error){shared.error=error.message;}
-      finally{shared.busy='';updateSharedUI();}
+        let ops;
+        if(meta&&meta.replace){ops=[{type:'replace',items:after.items,examplesNotice:after.examplesNotice,expectedRevision:sync.server.revision,expectedFingerprint:engine.fingerprint(before)}];}
+        else{
+          ops=engine.makePatch(before.items,after.items);
+          if(meta&&meta.moveId){const index=after.items.findIndex(function(item){return item.id===meta.moveId;});if(index<0)throw engine.conflict('The object you moved is no longer available.');ops.push({type:'move',id:meta.moveId,beforeId:index<after.items.length-1?after.items[index+1].id:null,afterId:index>0?after.items[index-1].id:null,edge:index===0?'start':index===after.items.length-1?'end':'between'});}
+          if(before.examplesNotice!==after.examplesNotice)ops.push({type:'notice',value:after.examplesNotice});
+        }
+        if(!ops.length)throw engine.conflict('This order change could not be saved. Review the shared version and move the object again.');
+        const entry={id:uid(),baseRevision:sync.server.revision,ops:ops};
+        sync.pending.push(entry);ownMutations.add(entry.id);
+        if(history.length&&!history[history.length-1].after)history[history.length-1].after=engine.fingerprint(after);
+        viewBase=after;if(!sync.blocked)sync.error='';
+        reconcileView();scheduleSave(350);
+      }catch(error){failSync(error,true);}
+      updateSyncUI();
     }
-    function recordSaved(sha,payload){
-      shared.sha=sha;shared.baseline=fingerprint(payload);shared.savedAt=payload.savedAt;shared.pending=null;shared.blocked=false;shared.error='';
-      refreshDirty();
+    function scheduleSave(delay){clearTimeout(sync.timer);if(!sync.blocked&&sync.pending.length&&navigator.onLine)sync.timer=setTimeout(flushSave,delay);}
+    function scheduleRetry(){
+      clearTimeout(sync.retryTimer);if(!navigator.onLine||sync.blocked)return;
+      const delay=sync.retryDelay;sync.retryDelay=Math.min(30000,sync.retryDelay*2);
+      sync.retryTimer=setTimeout(function(){if(sync.listenerFailed||!sync.adapter)connectShared();else flushSave();},delay);
     }
-    async function verifyPendingSave(){
-      const pending=shared.pending;if(!pending)return;
-      shared.busy='verify';updateSharedUI();
+    async function flushSave(){
+      if(sync.saving||sync.connecting||sync.blocked||!sync.ready||!sync.adapter||!sync.pending.length||!navigator.onLine)return;
+      // One envelope per transaction keeps the 64-revision receipt window exact.
+      const envelope=sync.pending[0];sync.saving=true;sync.error='';updateSyncUI();
       try{
-        const latest=await readShared();
-        if(fingerprint(latest.value)===fingerprint(pending.payload)){recordSaved(latest.sha,latest.value);toast(shared.dirty?'The saved version was found. Your newer edits still need saving.':'Your list was saved on GitHub.');}
-        else if(latest.sha===pending.sha){shared.pending=null;shared.error='The last save was not found. Your draft is still here; press Save to GitHub to try again.';}
-        else{shared.pending=null;shared.blocked=true;shared.error='The shared list has changed. Your draft is still here. Download it before loading the latest version.';}
-      }catch(error){shared.error='The last save could not be checked. '+error.message;}
-      finally{shared.busy='';updateSharedUI();}
-    }
-    async function saveShared(){
-      if(shared.busy||shared.blocked||!shared.sha)return;settleReorder();
-      if(!githubToken){saveAfterConnect=true;openGitHubDialog();return;}
-      if(shared.pending){await verifyPendingSave();return;}
-      if(!shared.dirty)return;
-      const payload=Object.assign(sharedSnapshot(),{savedAt:new Date().toISOString()}),sha=shared.sha;
-      let content;try{validateShared(payload);content=encodeContent(JSON.stringify(payload,null,2)+'\n');}catch(error){shared.error=error.message;updateSharedUI();return;}
-      shared.busy='save';shared.error='';updateSharedUI();
-      try{
-        const result=await requestShared('PUT',{message:'Update shared annotation priorities',content:content,sha:sha,branch:SHARED.branch});
-        if(!result||!result.content||typeof result.content.sha!=='string'||!/^[a-f0-9]{40,64}$/i.test(result.content.sha)){const error=new Error('GitHub did not return a save confirmation.');error.uncertain=true;throw error;}
-        recordSaved(result.content.sha,payload);toast(shared.dirty?'Saved to GitHub. Your newer edits still need saving.':'Shared list saved to GitHub.');
+        const board=await sync.adapter.commit(envelope);
+        sync.pending=sync.pending.filter(function(entry){return entry.id!==envelope.id;});
+        sync.retryDelay=2000;if(!sync.blocked)sync.error='';acceptBoard(board);
       }catch(error){
-        shared.error=error.message;
-        if(error.status===409||error.status===422)shared.blocked=true;
-        if(error.uncertain||error.status>=500){shared.pending={sha:sha,payload:payload};shared.error='The save result is uncertain. Your draft is still here. Use Check save status before trying another save.';}
-      }finally{shared.busy='';updateSharedUI();}
+        if(sync.pending.some(function(entry){return entry.id===envelope.id;})){
+          const blocked=error.code==='sync-conflict'||error.code==='invalid-sync-data';failSync(error,blocked);
+          if(!blocked&&/unavailable|deadline-exceeded|aborted|network-request-failed/.test(String(error.code||'')))scheduleRetry();
+        }
+      }finally{sync.saving=false;reconcileView();if(sync.pending.length&&!sync.error&&!sync.blocked)scheduleSave(100);updateSyncUI();}
     }
-    function openGitHubDialog(){settleReorder();$('github-error').textContent='';$('github-token').value='';$('github-submit').textContent=saveAfterConnect?'Connect and save':'Connect';$('github-dialog').showModal();$('github-token').focus();}
-    function downloadDraft(){
-      settleReorder();const payload=Object.assign(sharedSnapshot(),{savedAt:new Date().toISOString()});
-      try{const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='annotation-priorities-draft.json';($('reload-dialog').open?$('reload-dialog'):document.body).append(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast('Draft download requested. It has not been saved to GitHub.');}catch(error){toast('The draft could not be downloaded. Keep this page open and try again.');}
+    // Firebase adapter: this is the only part that talks to the shared service.
+    async function openFirebaseAdapter(callbacks){
+      if(!firebaseSession){
+        const base='https://www.gstatic.com/firebasejs/'+FIREBASE_SDK_VERSION+'/';
+        const modules=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+        const app=modules[0].initializeApp(FIREBASE_CONFIG),auth=modules[1].getAuth(app);
+        await modules[1].setPersistence(auth,modules[1].inMemoryPersistence);
+        firebaseSession={app:app,auth:auth,authSDK:modules[1],fs:modules[2],db:modules[2].getFirestore(app)};
+      }
+      const session=firebaseSession,fs=session.fs;
+      if(!session.auth.currentUser)await session.authSDK.signInAnonymously(session.auth);
+      const userId=session.auth.currentUser.uid,ref=fs.doc(session.db,'priorityBoards','shared');
+      const seed={format:'annotation-priorities-realtime',version:1,revision:0,examplesNotice:true,items:EXAMPLES.map(function(item,index){return {id:'default-'+String(index+1).padStart(2,'0'),name:item.name,hint:item.hint,included:true};}),recentMutations:[],updatedAt:null,updatedBy:userId};
+      await fs.runTransaction(session.db,async function(transaction){
+        const snapshot=await transaction.get(ref);
+        if(snapshot.exists()){engine.validateBoard(snapshot.data());return;}
+        transaction.set(ref,Object.assign({},seed,{updatedAt:fs.serverTimestamp()}));
+      });
+      const unsubscribe=fs.onSnapshot(ref,{includeMetadataChanges:true},function(snapshot){
+        if(snapshot.metadata.hasPendingWrites)return;
+        callbacks.connection(!snapshot.metadata.fromCache);
+        if(snapshot.metadata.fromCache)return;
+        if(!snapshot.exists()){callbacks.error(engine.conflict('The shared document was removed. Ask the page owner to check the database.'));return;}
+        callbacks.board(snapshot.data());
+      },callbacks.error);
+      return {stop:unsubscribe,commit:function(envelope){
+        return fs.runTransaction(session.db,async function(transaction){
+          const snapshot=await transaction.get(ref);
+          if(!snapshot.exists())throw engine.conflict('The shared document is missing. Your draft has been kept.');
+          const current=engine.validateBoard(snapshot.data()),next=engine.applyBatch(current,[envelope]);
+          if(next.revision===current.revision)return current;
+          next.updatedBy=userId;transaction.set(ref,Object.assign({},next,{updatedAt:fs.serverTimestamp()}));return next;
+        });
+      }};
     }
-    $('save-shared').addEventListener('click',saveShared);
-    $('reload-shared').addEventListener('click',function(){settleReorder();if(shared.dirty||shared.pending)$('reload-dialog').showModal();else loadShared();});
-    $('confirm-reload').addEventListener('click',function(){$('reload-dialog').close();loadShared();});
-    $('download-draft').addEventListener('click',downloadDraft);$('download-before-reload').addEventListener('click',downloadDraft);
-    $('connect-github').addEventListener('click',function(){saveAfterConnect=false;openGitHubDialog();});
-    $('disconnect-github').addEventListener('click',function(){githubToken='';$('github-token').value='';updateSharedUI();toast('GitHub token removed from this page.');});
-    $('github-form').addEventListener('submit',function(event){
-      event.preventDefault();const token=$('github-token').value.trim();
-      if(!token||/\s/.test(token)){$('github-error').textContent='Enter a GitHub token without spaces.';return;}
-      githubToken=token;$('github-token').value='';const shouldSave=saveAfterConnect;saveAfterConnect=false;$('github-dialog').close();updateSharedUI();
-      if(shouldSave)saveShared();else toast('Token connected for this page. Permission is checked when saving.');
+    async function connectShared(){
+      if(!hasConfiguration()||sync.connecting||sync.saving){updateSyncUI();return;}
+      sync.connecting=true;sync.error='';sync.listenerFailed=false;sync.serverConfirmed=false;
+      clearTimeout(sync.retryTimer);if(sync.adapter){sync.adapter.stop();sync.adapter=null;}
+      updateSyncUI();
+      clearTimeout(sync.connectTimer);sync.connectTimer=setTimeout(function(){sync.error='Still waiting for the shared service. Check the connection and the Firebase setup.';updateSyncUI();},20000);
+      try{
+        sync.adapter=await openFirebaseAdapter({board:acceptBoard,connection:function(confirmed){sync.serverConfirmed=confirmed&&!sync.listenerFailed;updateSyncUI();},error:function(error){sync.listenerFailed=true;sync.serverConfirmed=false;failSync(error,error.code==='sync-conflict'||error.code==='invalid-sync-data');if(/unavailable|deadline-exceeded|aborted|network-request-failed/.test(String(error.code||'')))scheduleRetry();}});
+      }catch(error){sync.listenerFailed=true;sync.serverConfirmed=false;failSync(error,error.code==='sync-conflict'||error.code==='invalid-sync-data');if(/unavailable|deadline-exceeded|aborted|network-request-failed/.test(String(error.code||'')))scheduleRetry();}
+      finally{sync.connecting=false;clearTimeout(sync.connectTimer);updateSyncUI();if(sync.pending.length&&!sync.blocked&&!sync.listenerFailed)scheduleSave(100);}
+    }
+    function downloadBackup(){
+      const data={format:'annotation-priorities-backup',version:1,downloadedAt:new Date().toISOString(),examplesNotice:examplesNotice,items:items.map(function(item){return {name:item.name,hint:item.hint,included:item.included};})};
+      try{const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='annotation-priorities-backup.json';($('sync-recovery-dialog').open?$('sync-recovery-dialog'):document.body).append(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast('Backup download requested.');}catch(error){toast('The backup could not be downloaded. Keep this page open and try again.');}
+    }
+    $('backup-draft').addEventListener('click',downloadBackup);$('backup-before-recovery').addEventListener('click',downloadBackup);
+    $('retry-sync').addEventListener('click',function(){sync.error='';if(sync.listenerFailed||!sync.adapter)connectShared();else{flushSave();updateSyncUI();}});
+    $('recover-shared').addEventListener('click',function(){$('sync-recovery-dialog').showModal();});
+    $('confirm-recovery').addEventListener('click',function(){
+      if(sync.saving||!sync.server)return;
+      if(drag)endDrag(true);if(keyboardDrag)finishKeyboard(true);
+      sync.pending=[];sync.blocked=false;sync.error='';history=[];$('sync-recovery-dialog').close();reconcileView();toast('Shared version loaded. You can edit again.');
     });
-    $('github-dialog').addEventListener('close',function(){$('github-token').value='';saveAfterConnect=false;});
-    window.addEventListener('beforeunload',function(event){if(shared.dirty||shared.pending||shared.busy==='save'||((drag||keyboardDrag)&&shared.baseline!==fingerprint(sharedSnapshot()))){event.preventDefault();event.returnValue='';}});
-    window.addEventListener('pagehide',function(){githubToken='';$('github-token').value='';});
-    window.addEventListener('pageshow',function(){updateSharedUI();});
+    window.addEventListener('online',function(){sync.error='';if(sync.listenerFailed||!sync.adapter)connectShared();else{scheduleSave(200);updateSyncUI();}});
+    window.addEventListener('offline',function(){sync.serverConfirmed=false;clearTimeout(sync.timer);clearTimeout(sync.retryTimer);updateSyncUI();});
+    window.addEventListener('beforeunload',function(event){if(sync.pending.length||sync.saving||sync.blocked||(busyInteraction()&&viewBase&&engine.fingerprint(currentView())!==engine.fingerprint(viewBase))){event.preventDefault();event.returnValue='';}});
     function announce(message){clearTimeout(announceTimer);$('announcer').textContent='';announceTimer=setTimeout(function(){$('announcer').textContent=message;},30);}
     function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(function(){$('toast').hidden=true;},3400);announce(message);}
     function remember(){history.push({items:clone(items),examplesNotice:examplesNotice});if(history.length>30)history.shift();}
-    function commit(message){markDirty();render();if(message)announce(message);}
+    function commit(message,meta){enqueueChange(meta);render();if(message)announce(message);}
     function textButton(action,label,className){
       const button=document.createElement('button');button.type='button';button.className=className;button.dataset.action=action;button.textContent=label;return button;
     }
@@ -457,7 +706,7 @@
       $('example-note').hidden=!examplesNotice;
       $('select-all').disabled=items.length===0||selected.length===items.length;
       $('deselect-all').disabled=selected.length===0;
-      $('undo-button').disabled=history.length===0;
+      $('undo-button').disabled=history.length===0||!canReplace();
       const fragment=document.createDocumentFragment();
       selected.forEach(function(item){const li=document.createElement('li'),span=document.createElement('span');span.className='preview-name';span.dir='auto';span.textContent=item.name;li.append(span);fragment.append(li);});
       $('preview-list').replaceChildren(fragment);
@@ -505,7 +754,7 @@
       if(index<0||next<0||next>=items.length)return;
       if(save)remember();
       const item=items.splice(index,1)[0];items.splice(next,0,item);
-      if(save)markDirty();
+      if(save)enqueueChange({moveId:id});
       render();
       announce(item.name+' moved to position '+(next+1)+' of '+items.length+'.');
     }
@@ -525,7 +774,7 @@
       }
       const index=items.findIndex(function(item){return item.id===positionId;});if(index<0){$('position-dialog').close();return;}
       const item=items[index],id=item.id;
-      if(index!==target-1){remember();items.splice(index,1);items.splice(target-1,0,item);commit();}
+      if(index!==target-1){remember();items.splice(index,1);items.splice(target-1,0,item);commit('',{moveId:id});}
       $('position-dialog').close();focusItem(id,'position');
       const row=$('object-list').querySelector('[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'nearest'});
       toast(item.name+(index===target-1?' is already at position ':' moved to position ')+target+'.');
@@ -533,9 +782,11 @@
     $('position-input').addEventListener('input',function(){$('position-error').textContent='';$('position-input').removeAttribute('aria-invalid');});
     $('object-list').addEventListener('change',function(event){
       if(event.target.dataset.action!=='include')return;
+      const row=event.target.closest('.object-row');if(!row)return;
+      const id=row.dataset.id,checked=event.target.checked;
       finishKeyboard(false);
-      const row=event.target.closest('.object-row'),item=items.find(function(entry){return entry.id===row.dataset.id;});
-      remember();item.included=event.target.checked;commit(item.name+(item.included?' included in annotation.':' excluded from export.'));
+      const item=items.find(function(entry){return entry.id===id;});if(!item)return;
+      remember();item.included=checked;commit(item.name+(item.included?' included in annotation.':' excluded from export.'));
     });
     $('object-list').addEventListener('click',function(event){
       if(drag&&drag.active){event.preventDefault();event.stopImmediatePropagation();return;}
@@ -546,20 +797,22 @@
     $('object-list').addEventListener('click',function(event){
       const control=event.target.closest('[data-action]');if(!control)return;
       const row=control.closest('.object-row');if(!row)return;
-      const id=row.dataset.id,item=items.find(function(entry){return entry.id===id;});
+      const id=row.dataset.id;
       const action=control.dataset.action;
       if(action==='include')return;
       if(action==='drag'){
         if(keyboardDrag&&keyboardDrag.id===id){finishKeyboard(false);return;}
         if(keyboardDrag)finishKeyboard(false);
+        const item=items.find(function(entry){return entry.id===id;});if(!item)return;
         keyboardDrag={id:id,before:clone(items),examplesNotice:examplesNotice};render();focusItem(id,'drag');announce(item.name+' picked up. Use arrow keys to move. Press Space to drop or Escape to cancel.');return;
       }
       finishKeyboard(false);
+      const item=items.find(function(entry){return entry.id===id;});if(!item)return;
       if(action==='up'||action==='down'){moveItem(id,action==='up'?-1:1,true);focusItem(id,action);return;}
       if(action==='position'){openPositionDialog(id);return;}
       if(action==='rename'){editId=id;$('edit-input').value=item.name;$('edit-error').textContent='';$('edit-dialog').showModal();$('edit-input').focus();$('edit-input').select();return;}
       if(action==='remove'){
-        const index=items.findIndex(function(entry){return entry.id===id;});remember();items.splice(index,1);commit();toast(item.name+' removed. Use Undo to bring it back.');
+        const index=items.findIndex(function(entry){return entry.id===id;});if(index<0)return;remember();items.splice(index,1);commit();toast(item.name+' removed. Use Undo to bring it back.');
         if(items.length)focusItem(items[Math.min(index,items.length-1)].id,'remove');else $('object-name').focus();
       }
     });
@@ -568,8 +821,8 @@
       const state=keyboardDrag;keyboardDrag=null;
       const changed=items.some(function(item,index){return state.before[index].id!==item.id;});
       if(cancel)items=state.before;
-      else if(changed){history.push({items:state.before,examplesNotice:state.examplesNotice});if(history.length>30)history.shift();markDirty();}
-      if(cancel||!changed)refreshDirty();
+      else if(changed){history.push({items:state.before,examplesNotice:state.examplesNotice});if(history.length>30)history.shift();enqueueChange({moveId:state.id});}
+      if(cancel||!changed)reconcileView();
       render();focusItem(state.id,'drag');
       announce(cancel?'Move cancelled.':changed?'Priority order updated.':'Object dropped.');
     }
@@ -653,14 +906,14 @@
       if(!drag)return;
       const current=drag;drag=null;clearTimeout(current.holdTimer);
       try{dragSurface.releasePointerCapture(current.pointerId);}catch(error){}
-      if(!current.active){if(current.mode==='scroll')suppressClickUntil=performance.now()+500;return;}
+      if(!current.active){if(current.mode==='scroll')suppressClickUntil=performance.now()+500;setTimeout(reconcileView,0);return;}
       cancelAnimationFrame(current.frame);if(current.ghost)current.ghost.remove();document.body.classList.remove('drag-active');
       const changed=items.some(function(item,index){return item.id!==current.before[index].id;});
       if(cancel)items=current.before;
-      else if(changed){history.push({items:current.before,examplesNotice:current.examplesNotice});if(history.length>30)history.shift();markDirty();}
-      if(cancel||!changed)refreshDirty();
+      else if(changed){history.push({items:current.before,examplesNotice:current.examplesNotice});if(history.length>30)history.shift();enqueueChange({moveId:current.id});}
+      if(cancel||!changed)reconcileView();
       suppressClickUntil=performance.now()+400;render();focusItem(current.id,'drag');
-      const position=items.findIndex(function(item){return item.id===current.id;});announce(cancel?'Move cancelled.':items[position].name+' placed at position '+(position+1)+'.');
+      const position=items.findIndex(function(item){return item.id===current.id;});announce(cancel?'Move cancelled.':position<0?'The object was removed from the shared list.':items[position].name+' placed at position '+(position+1)+'.');
     }
     window.addEventListener('pointerup',function(event){if(drag&&drag.pointerId===event.pointerId)endDrag(false);});
     window.addEventListener('pointercancel',function(event){if(drag&&drag.pointerId===event.pointerId)endDrag(true);});
@@ -686,25 +939,27 @@
     });
     $('select-all').addEventListener('click',function(){finishKeyboard(false);remember();items.forEach(function(item){item.included=true;});commit('All objects included.');});
     $('deselect-all').addEventListener('click',function(){finishKeyboard(false);remember();items.forEach(function(item){item.included=false;});commit('All objects excluded. Select an object to export.');});
-    $('undo-button').addEventListener('click',function(){finishKeyboard(false);if(!history.length)return;const previous=history.pop();items=previous.items;examplesNotice=previous.examplesNotice;commit();toast('Last change undone.');});
-    $('paste-button').addEventListener('click',function(){finishKeyboard(false);$('paste-error').textContent='';$('paste-dialog').showModal();$('paste-input').focus();});
+    $('undo-button').addEventListener('click',function(){finishKeyboard(false);if(!history.length||!canReplace())return;const previous=history[history.length-1];if(previous.after!==engine.fingerprint(currentView())){history=[];updateSyncUI();toast('The shared list changed. Earlier Undo history was cleared.');return;}history.pop();items=clone(previous.items);examplesNotice=previous.examplesNotice;commit('',{replace:true});toast('Last change undone.');});
+    $('paste-button').addEventListener('click',function(){finishKeyboard(false);$('paste-error').textContent='';if(!canReplace()){document.querySelector('input[name="paste-mode"][value="append"]').checked=true;$('paste-submit').textContent='Add objects';}$('paste-dialog').showModal();$('paste-input').focus();});
     document.querySelectorAll('input[name="paste-mode"]').forEach(function(radio){radio.addEventListener('change',function(){$('paste-submit').textContent=radio.value==='replace'?'Replace list':'Add objects';});});
     $('paste-form').addEventListener('submit',function(event){
       event.preventDefault();const raw=$('paste-input').value.split(/\r\n|\r|\n/u).map(cleanName).filter(Boolean);
       if(!raw.length){$('paste-error').textContent='Enter at least one object name.';return;}
       if(raw.some(function(name){return name.length>160;})){$('paste-error').textContent='Each name must be 160 characters or fewer.';return;}
       const replacing=document.querySelector('input[name="paste-mode"]:checked').value==='replace';
+      if(replacing&&!canReplace()){$('paste-error').textContent='Wait for your current changes to finish saving before replacing the list.';return;}
       const seen=new Set(replacing?[]:items.map(function(item){return comparable(item.name);}));
       const additions=[];raw.forEach(function(name){const key=comparable(name);if(!seen.has(key)){seen.add(key);additions.push(makeItem(name));}});
       if(!additions.length){$('paste-error').textContent='All of these objects are already in your list.';return;}
       if((replacing?0:items.length)+additions.length>MAX_ITEMS){$('paste-error').textContent='This list can contain up to 1,000 objects.';return;}
-      remember();items=replacing?additions:items.concat(additions);examplesNotice=false;commit();$('paste-dialog').close();$('paste-input').value='';
+      remember();items=replacing?additions:items.concat(additions);examplesNotice=false;commit('',replacing?{replace:true}:undefined);$('paste-dialog').close();$('paste-input').value='';
       const skipped=raw.length-additions.length;toast(additions.length+' object'+(additions.length===1?'':'s')+(replacing?' loaded.':' added.')+(skipped?' '+skipped+' repeated name'+(skipped===1?'':'s')+' skipped.':''));
     });
     $('reset-button').addEventListener('click',function(){finishKeyboard(false);$('reset-dialog').showModal();});
-    $('confirm-reset').addEventListener('click',function(){remember();items=fresh();examplesNotice=true;commit();$('reset-dialog').close();toast('Example objects restored.');});
+    $('confirm-reset').addEventListener('click',function(){if(!canReplace()){toast('Wait for your current changes to finish saving.');return;}remember();items=fresh();examplesNotice=true;commit('',{replace:true});$('reset-dialog').close();toast('Example objects restored.');});
     document.querySelectorAll('[data-close]').forEach(function(button){button.addEventListener('click',function(){$(button.dataset.close).close();});});
     document.querySelectorAll('dialog').forEach(function(dialog){dialog.addEventListener('click',function(event){if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();});});
+    document.querySelectorAll('dialog').forEach(function(dialog){dialog.addEventListener('close',function(){reconcileView();});});
     function downloadText(text){
       try{
         const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
@@ -730,7 +985,7 @@
         $('export-description').textContent='Text selected. Press Ctrl+C on Windows or Command+C on Mac, then paste into a .txt file.';
       }
     });
-    render();updateSharedUI();loadShared();
+    render();updateSyncUI();connectShared();
   })();
   </script>
 </body>
