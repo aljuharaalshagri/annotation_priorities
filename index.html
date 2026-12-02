@@ -34,6 +34,12 @@
     .position-help{font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px}
     #position-input{max-width:140px;font-size:22px;font-weight:600;min-height:50px}
     @media(max-width:620px){.object-row .rank{width:29px;height:32px;min-height:32px}.order-help{padding:0 18px 10px;font-size:12px}}
+    .shared-panel{border:1px solid #cedfd8;border-radius:13px;background:#f7fbf8;padding:21px 24px;margin-bottom:24px}
+    .shared-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.shared-heading h2{font-size:17px}.shared-heading p{font-size:14px;color:var(--muted);margin-top:5px}.shared-ar{width:fit-content;max-width:100%;line-height:1.7}
+    .shared-badge{flex-shrink:0;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:600;background:#e5f1e9;color:var(--green)}.shared-panel[data-state="dirty"] .shared-badge{background:#fff0cd;color:#805a19}.shared-panel[data-state="error"] .shared-badge{background:#fae8e6;color:var(--danger)}
+    .shared-message{font-size:13px;color:#526b61;line-height:1.6;margin-top:12px}.shared-panel[data-state="error"] .shared-message{color:var(--danger)}.shared-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:15px}.shared-actions .text-button{margin-inline:5px}
+    .shared-repo{font-size:12px;color:var(--muted);margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 16px}.shared-repo a{text-underline-offset:3px}.token-help{font-size:13px;color:var(--muted);line-height:1.65;margin-top:16px}.token-help summary{cursor:pointer;color:var(--green);font-weight:600}.token-help p{padding-top:8px}#reload-dialog .dialog-actions{flex-wrap:wrap}
+    @media(max-width:620px){.shared-panel{padding:18px 16px;margin-bottom:18px}.shared-heading{display:block}.shared-heading p{font-size:13px}.shared-badge{display:inline-block;margin-top:12px}.shared-actions{gap:8px}.shared-actions .button{font-size:13px;padding:9px 12px}.shared-repo{display:grid;gap:7px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
     @media(hover:none){.edit-icon{opacity:.7}.move-controls{opacity:1}}
   </style>
@@ -46,7 +52,7 @@
         <div>Annotation planner<small>Object selection</small></div>
       </div>
       <div class="top-actions">
-        <span class="save-status" id="save-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><span>Export to save your list</span></span>
+        <span class="save-status" id="save-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><span id="save-status-text">Loading shared list…</span></span>
         <button class="button ghost" id="undo-button" type="button" disabled>Undo</button>
         <button class="button secondary" id="paste-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6"/></svg>Paste a list</button>
       </div>
@@ -59,6 +65,12 @@
         <div class="summary-block"><div class="summary-number" id="selected-count">0</div><div class="summary-label">selected</div></div>
         <div class="summary-block"><div class="summary-number" id="skipped-count">0</div><div class="summary-label">skipped</div></div>
       </div>
+    </section>
+    <section class="shared-panel" aria-labelledby="shared-title" aria-describedby="shared-help">
+      <div class="shared-heading"><div><h2 id="shared-title">Shared team list</h2><p id="shared-help">Save your changes to GitHub so everyone can load the same list.</p><p class="shared-ar" lang="ar" dir="rtl">قائمة مشتركة للجميع. بعد التعديل اضغط <bdi lang="en" dir="ltr">Save to GitHub</bdi> لحفظ النسخة المشتركة.</p></div><span class="shared-badge" id="shared-state" role="status">Loading…</span></div>
+      <p class="shared-message" id="shared-message" role="status">Getting the saved priority order from GitHub.</p>
+      <div class="shared-actions"><button class="button primary" id="save-shared" type="button" disabled>Save to GitHub</button><button class="button secondary" id="reload-shared" type="button" disabled>Load latest</button><button class="button ghost" id="connect-github" type="button">Connect to edit</button><button class="button ghost" id="disconnect-github" type="button" hidden>Disconnect</button><button class="text-button" id="download-draft" type="button">Download draft</button></div>
+      <p class="shared-repo"><a href="https://github.com/aljuharaalshagri/annotation_priorities/blob/main/priorities.json" target="_blank" rel="noopener noreferrer">View shared file on GitHub</a><span id="github-connection">Reading is open to everyone. Saving requires repository write access.</span></p>
     </section>
     <div class="workspace">
       <div>
@@ -101,11 +113,28 @@
             <p class="export-note">One object per line. First line = highest priority.</p>
           </div>
         </section>
-        <div class="below-export"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><p id="local-note">Your changes last for this visit. Export your list before closing or refreshing the page.</p></div>
+        <div class="below-export"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><p id="local-note">Save to GitHub updates the shared list, including unchecked objects and Arabic descriptions. Export .txt downloads only the selected names.</p></div>
       </aside>
     </div>
     <footer class="page-footer"><strong>Set the order. Keep the focus.</strong><span>Unchecked objects stay in your list and are left out of the export.</span></footer>
   </main>
+  <dialog id="github-dialog" aria-labelledby="github-title" aria-describedby="github-description">
+    <form id="github-form" novalidate>
+      <div class="dialog-header"><h2 id="github-title">Connect to save</h2><button class="dialog-close" type="button" data-close="github-dialog" aria-label="Close GitHub connection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <p class="dialog-description" id="github-description">Use your own GitHub token with permission to edit this repository. It stays in memory until you disconnect or close this page.</p>
+      <label class="field-label" for="github-token">GitHub personal access token</label><input class="input" id="github-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="github-token-help github-error" placeholder="Paste your token here">
+      <p class="position-help" id="github-token-help">For the repository owner: create a fine-grained token, select <strong>annotation_priorities</strong>, and allow <strong>Contents: Read and write</strong>. Choose an expiration date.</p>
+      <p class="position-help"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token on GitHub</a></p>
+      <details class="token-help"><summary>Saving as a repository collaborator</summary><p>GitHub currently requires a classic token for collaborators on a repository owned by another personal account. Its <strong>public_repo</strong> scope is broader than this one repository. Use your own account with write access; never share the owner's token. <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub token guidance</a></p></details>
+      <p class="field-error" id="github-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button ghost" type="button" data-close="github-dialog">Cancel</button><button class="button primary" id="github-submit" type="submit">Connect</button></div>
+    </form>
+  </dialog>
+  <dialog id="reload-dialog" aria-labelledby="reload-title">
+    <div class="dialog-header"><h2 id="reload-title">Load the shared version?</h2><button class="dialog-close" type="button" data-close="reload-dialog" aria-label="Close load dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <p class="dialog-description">Your unsaved changes will be replaced only after the latest list loads successfully. Download your draft first if you want to keep it.</p>
+    <div class="dialog-actions"><button class="button ghost" type="button" data-close="reload-dialog">Cancel</button><button class="button secondary" id="download-before-reload" type="button">Download draft</button><button class="button primary" id="confirm-reload" type="button">Load shared version</button></div>
+  </dialog>
   <dialog id="paste-dialog" aria-labelledby="paste-title" aria-describedby="paste-description">
     <form id="paste-form" novalidate>
       <div class="dialog-header"><h2 id="paste-title">Paste your object list</h2><button class="dialog-close" type="button" data-close="paste-dialog" aria-label="Close paste dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -260,10 +289,145 @@
     };
     let items=fresh(),examplesNotice=true,history=[],editId=null,positionId=null,toastTimer,announceTimer;
     let drag=null,keyboardDrag=null,suppressClickUntil=0;
+    const SHARED={owner:'aljuharaalshagri',repo:'annotation_priorities',branch:'main',path:'priorities.json'};
+    const STATE_FORMAT='annotation-priorities',STATE_VERSION=1,MAX_SHARED_BYTES=900000;
+    const sharedUrl='https://api.github.com/repos/'+SHARED.owner+'/'+SHARED.repo+'/contents/'+SHARED.path;
+    const shared={sha:null,baseline:null,dirty:false,revision:0,busy:'',error:'',blocked:false,pending:null,savedAt:''};
+    let githubToken='',saveAfterConnect=false;
+    function sharedSnapshot(sourceItems,sourceNotice){return {format:STATE_FORMAT,version:STATE_VERSION,examplesNotice:sourceNotice===undefined?examplesNotice:sourceNotice,items:(sourceItems||items).map(function(item){return {name:item.name,hint:item.hint,included:item.included};})};}
+    function fingerprint(value){return JSON.stringify({format:value.format,version:value.version,examplesNotice:value.examplesNotice,items:value.items.map(function(item){return {name:item.name,hint:item.hint,included:item.included};})});}
+    function validateShared(value){
+      if(!value||typeof value!=='object'||value.format!==STATE_FORMAT||value.version!==STATE_VERSION||!Array.isArray(value.items)||typeof value.examplesNotice!=='boolean')throw new Error('The shared file has an unsupported format. Your current list has been kept.');
+      if(value.items.length>MAX_ITEMS)throw new Error('The shared file contains more than 1,000 objects.');
+      const seen=new Set(),validated=value.items.map(function(item){
+        if(!item||typeof item.name!=='string'||typeof item.hint!=='string'||typeof item.included!=='boolean')throw new Error('The shared file contains an invalid object.');
+        const name=cleanName(item.name),hint=cleanName(item.hint),key=comparable(name);
+        if(!name||name.length>160||hint.length>320||seen.has(key))throw new Error('The shared file contains an invalid or repeated name.');
+        seen.add(key);return {name:name,hint:hint,included:item.included};
+      });
+      return {format:STATE_FORMAT,version:STATE_VERSION,examplesNotice:value.examplesNotice,items:validated,savedAt:typeof value.savedAt==='string'&&!Number.isNaN(Date.parse(value.savedAt))?value.savedAt:''};
+    }
+    function encodeContent(text){const bytes=new TextEncoder().encode(text);if(bytes.length>MAX_SHARED_BYTES)throw new Error('This list is too large to save. Download a draft and reduce the list.');let binary='';bytes.forEach(function(byte){binary+=String.fromCharCode(byte);});return btoa(binary);}
+    function decodeContent(content){if(typeof content!=='string'||content.length>MAX_SHARED_BYTES*1.5)throw new Error('The shared file is too large or unreadable.');const binary=atob(content.replace(/\s/g,'')),bytes=Uint8Array.from(binary,function(c){return c.charCodeAt(0);});if(bytes.length>MAX_SHARED_BYTES)throw new Error('The shared file is too large.');return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+    function updateSharedUI(){
+      let label,kind='clean',message;
+      if(shared.busy){label=shared.busy==='load'?'Loading…':shared.busy==='save'?'Saving…':'Checking save…';message=shared.busy==='load'?'Getting the saved priority order from GitHub.':shared.busy==='save'?'Saving a copy of this list. Further edits will remain unsaved.':'Checking whether GitHub received your last save.';}
+      else if(shared.pending){label='Save needs checking';kind='error';message=shared.error||'The save result is uncertain. Check its status before saving again.';}
+      else if(shared.blocked){label='Load latest to continue';kind='error';message=shared.error;}
+      else if(shared.error){label=shared.sha?'Could not connect':'Shared list not loaded';kind='error';message=shared.error;}
+      else if(shared.dirty){label='Unsaved changes';kind='dirty';message=shared.sha?'These changes are only in this page. Save to GitHub to update the shared list.':'Load the shared list before saving. Download this draft if you want to keep it.';}
+      else if(shared.sha){label='Saved on GitHub';message='You are viewing the loaded shared version. Use Load latest to check for changes from others.';if(shared.savedAt)message+=' Last saved: '+new Date(shared.savedAt).toLocaleString()+'.';}
+      else{label='Shared list not loaded';kind='error';message='Load the shared list before saving changes.';}
+      $('shared-state').textContent=label;$('save-status-text').textContent=label;$('shared-message').textContent=message;
+      document.querySelector('.shared-panel').dataset.state=kind;
+      $('save-shared').textContent=shared.pending?'Check save status':'Save to GitHub';
+      $('save-shared').disabled=!!shared.busy||shared.blocked||!shared.sha||(!shared.dirty&&!shared.pending);
+      $('reload-shared').disabled=!!shared.busy;$('connect-github').disabled=!!shared.busy;$('disconnect-github').disabled=!!shared.busy;
+      $('connect-github').hidden=!!githubToken;$('disconnect-github').hidden=!githubToken;
+      $('github-connection').textContent=githubToken?'Token connected for this page only.':'Reading is open to everyone. Saving requires repository write access.';
+    }
+    function refreshDirty(){const provisional=drag&&drag.active?drag:keyboardDrag;const current=provisional?sharedSnapshot(provisional.before,provisional.examplesNotice):sharedSnapshot();shared.dirty=shared.baseline===null||fingerprint(current)!==shared.baseline;updateSharedUI();}
+    function markDirty(){shared.revision++;refreshDirty();}
+    function apiError(status,headers){
+      const error=new Error('GitHub could not complete the request. Try again.');error.status=status;
+      if(status===401)error.message='GitHub rejected the token. Disconnect and connect again with a valid token.';
+      else if(status===403&&headers.get('x-ratelimit-remaining')==='0')error.message='GitHub\'s request limit was reached. Wait before loading or saving again.';
+      else if(status===403)error.message='GitHub did not allow this request. Check repository write permission, token permissions, and branch rules.';
+      else if(status===404)error.message='The shared file could not be found or accessed. Check priorities.json on the main branch and your access.';
+      else if(status===409||status===422)error.message='GitHub could not save this version. A newer list may exist, or a repository rule may block the update. Your draft has been kept. Download it before loading the latest version.';
+      else if(status===429)error.message='GitHub is limiting requests. Wait before trying again.';
+      else if(status>=500)error.message='GitHub is temporarily unavailable. Your draft has been kept.';
+      return error;
+    }
+    async function requestShared(method,body){
+      const controller=new AbortController(),timer=setTimeout(function(){controller.abort();},20000);
+      const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'};
+      if(githubToken)headers.Authorization='Bearer '+githubToken;
+      if(body)headers['Content-Type']='application/json';
+      try{
+        const response=await fetch(sharedUrl+(method==='GET'?'?ref='+encodeURIComponent(SHARED.branch):''),{method:method,headers:headers,body:body?JSON.stringify(body):undefined,signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'error'});
+        if(!response.ok)throw apiError(response.status,response.headers);
+        return await response.json();
+      }catch(error){if(error.status)throw error;const safeError=new Error('Could not reach GitHub. Check your connection and try again.');safeError.uncertain=method==='PUT';throw safeError;}
+      finally{clearTimeout(timer);}
+    }
+    async function readShared(){
+      const data=await requestShared('GET');
+      if(!data||data.type!=='file'||data.encoding!=='base64'||typeof data.sha!=='string'||!/^[a-f0-9]{40,64}$/i.test(data.sha))throw new Error('GitHub returned an unreadable shared file. Your current list has been kept.');
+      let parsed;try{parsed=JSON.parse(decodeContent(data.content));}catch(error){throw new Error('The shared file is not valid UTF-8 JSON or is too large. Your current list has been kept.');}
+      return {sha:data.sha,value:validateShared(parsed)};
+    }
+    function settleReorder(){if(drag)endDrag(false);if(keyboardDrag)finishKeyboard(false);}
+    async function loadShared(){
+      if(shared.busy)return;settleReorder();
+      const revision=shared.revision;shared.busy='load';updateSharedUI();
+      try{
+        const loaded=await readShared();
+        if(shared.revision!==revision||drag||keyboardDrag||['edit-dialog','position-dialog','paste-dialog','reset-dialog'].some(function(id){return $(id).open;}))throw new Error('You edited the list while it was loading. Your draft has been kept. Download it or use Load latest again.');
+        items=loaded.value.items.map(function(item){return Object.assign(makeItem(item.name,item.hint),{included:item.included});});examplesNotice=loaded.value.examplesNotice;history=[];
+        shared.sha=loaded.sha;shared.baseline=fingerprint(loaded.value);shared.dirty=false;shared.error='';shared.blocked=false;shared.pending=null;shared.savedAt=loaded.value.savedAt;shared.revision++;
+        render();announce('Shared priority list loaded.');
+      }catch(error){shared.error=error.message;}
+      finally{shared.busy='';updateSharedUI();}
+    }
+    function recordSaved(sha,payload){
+      shared.sha=sha;shared.baseline=fingerprint(payload);shared.savedAt=payload.savedAt;shared.pending=null;shared.blocked=false;shared.error='';
+      refreshDirty();
+    }
+    async function verifyPendingSave(){
+      const pending=shared.pending;if(!pending)return;
+      shared.busy='verify';updateSharedUI();
+      try{
+        const latest=await readShared();
+        if(fingerprint(latest.value)===fingerprint(pending.payload)){recordSaved(latest.sha,latest.value);toast(shared.dirty?'The saved version was found. Your newer edits still need saving.':'Your list was saved on GitHub.');}
+        else if(latest.sha===pending.sha){shared.pending=null;shared.error='The last save was not found. Your draft is still here; press Save to GitHub to try again.';}
+        else{shared.pending=null;shared.blocked=true;shared.error='The shared list has changed. Your draft is still here. Download it before loading the latest version.';}
+      }catch(error){shared.error='The last save could not be checked. '+error.message;}
+      finally{shared.busy='';updateSharedUI();}
+    }
+    async function saveShared(){
+      if(shared.busy||shared.blocked||!shared.sha)return;settleReorder();
+      if(!githubToken){saveAfterConnect=true;openGitHubDialog();return;}
+      if(shared.pending){await verifyPendingSave();return;}
+      if(!shared.dirty)return;
+      const payload=Object.assign(sharedSnapshot(),{savedAt:new Date().toISOString()}),sha=shared.sha;
+      let content;try{validateShared(payload);content=encodeContent(JSON.stringify(payload,null,2)+'\n');}catch(error){shared.error=error.message;updateSharedUI();return;}
+      shared.busy='save';shared.error='';updateSharedUI();
+      try{
+        const result=await requestShared('PUT',{message:'Update shared annotation priorities',content:content,sha:sha,branch:SHARED.branch});
+        if(!result||!result.content||typeof result.content.sha!=='string'||!/^[a-f0-9]{40,64}$/i.test(result.content.sha)){const error=new Error('GitHub did not return a save confirmation.');error.uncertain=true;throw error;}
+        recordSaved(result.content.sha,payload);toast(shared.dirty?'Saved to GitHub. Your newer edits still need saving.':'Shared list saved to GitHub.');
+      }catch(error){
+        shared.error=error.message;
+        if(error.status===409||error.status===422)shared.blocked=true;
+        if(error.uncertain||error.status>=500){shared.pending={sha:sha,payload:payload};shared.error='The save result is uncertain. Your draft is still here. Use Check save status before trying another save.';}
+      }finally{shared.busy='';updateSharedUI();}
+    }
+    function openGitHubDialog(){settleReorder();$('github-error').textContent='';$('github-token').value='';$('github-submit').textContent=saveAfterConnect?'Connect and save':'Connect';$('github-dialog').showModal();$('github-token').focus();}
+    function downloadDraft(){
+      settleReorder();const payload=Object.assign(sharedSnapshot(),{savedAt:new Date().toISOString()});
+      try{const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='annotation-priorities-draft.json';($('reload-dialog').open?$('reload-dialog'):document.body).append(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast('Draft download requested. It has not been saved to GitHub.');}catch(error){toast('The draft could not be downloaded. Keep this page open and try again.');}
+    }
+    $('save-shared').addEventListener('click',saveShared);
+    $('reload-shared').addEventListener('click',function(){settleReorder();if(shared.dirty||shared.pending)$('reload-dialog').showModal();else loadShared();});
+    $('confirm-reload').addEventListener('click',function(){$('reload-dialog').close();loadShared();});
+    $('download-draft').addEventListener('click',downloadDraft);$('download-before-reload').addEventListener('click',downloadDraft);
+    $('connect-github').addEventListener('click',function(){saveAfterConnect=false;openGitHubDialog();});
+    $('disconnect-github').addEventListener('click',function(){githubToken='';$('github-token').value='';updateSharedUI();toast('GitHub token removed from this page.');});
+    $('github-form').addEventListener('submit',function(event){
+      event.preventDefault();const token=$('github-token').value.trim();
+      if(!token||/\s/.test(token)){$('github-error').textContent='Enter a GitHub token without spaces.';return;}
+      githubToken=token;$('github-token').value='';const shouldSave=saveAfterConnect;saveAfterConnect=false;$('github-dialog').close();updateSharedUI();
+      if(shouldSave)saveShared();else toast('Token connected for this page. Permission is checked when saving.');
+    });
+    $('github-dialog').addEventListener('close',function(){$('github-token').value='';saveAfterConnect=false;});
+    window.addEventListener('beforeunload',function(event){if(shared.dirty||shared.pending||shared.busy==='save'||((drag||keyboardDrag)&&shared.baseline!==fingerprint(sharedSnapshot()))){event.preventDefault();event.returnValue='';}});
+    window.addEventListener('pagehide',function(){githubToken='';$('github-token').value='';});
+    window.addEventListener('pageshow',function(){updateSharedUI();});
     function announce(message){clearTimeout(announceTimer);$('announcer').textContent='';announceTimer=setTimeout(function(){$('announcer').textContent=message;},30);}
     function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(function(){$('toast').hidden=true;},3400);announce(message);}
     function remember(){history.push({items:clone(items),examplesNotice:examplesNotice});if(history.length>30)history.shift();}
-    function commit(message){render();if(message)announce(message);}
+    function commit(message){markDirty();render();if(message)announce(message);}
     function textButton(action,label,className){
       const button=document.createElement('button');button.type='button';button.className=className;button.dataset.action=action;button.textContent=label;return button;
     }
@@ -341,6 +505,7 @@
       if(index<0||next<0||next>=items.length)return;
       if(save)remember();
       const item=items.splice(index,1)[0];items.splice(next,0,item);
+      if(save)markDirty();
       render();
       announce(item.name+' moved to position '+(next+1)+' of '+items.length+'.');
     }
@@ -360,7 +525,7 @@
       }
       const index=items.findIndex(function(item){return item.id===positionId;});if(index<0){$('position-dialog').close();return;}
       const item=items[index],id=item.id;
-      if(index!==target-1){remember();items.splice(index,1);items.splice(target-1,0,item);render();}
+      if(index!==target-1){remember();items.splice(index,1);items.splice(target-1,0,item);commit();}
       $('position-dialog').close();focusItem(id,'position');
       const row=$('object-list').querySelector('[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'nearest'});
       toast(item.name+(index===target-1?' is already at position ':' moved to position ')+target+'.');
@@ -403,7 +568,8 @@
       const state=keyboardDrag;keyboardDrag=null;
       const changed=items.some(function(item,index){return state.before[index].id!==item.id;});
       if(cancel)items=state.before;
-      else if(changed){history.push({items:state.before,examplesNotice:state.examplesNotice});if(history.length>30)history.shift();}
+      else if(changed){history.push({items:state.before,examplesNotice:state.examplesNotice});if(history.length>30)history.shift();markDirty();}
+      if(cancel||!changed)refreshDirty();
       render();focusItem(state.id,'drag');
       announce(cancel?'Move cancelled.':changed?'Priority order updated.':'Object dropped.');
     }
@@ -491,7 +657,8 @@
       cancelAnimationFrame(current.frame);if(current.ghost)current.ghost.remove();document.body.classList.remove('drag-active');
       const changed=items.some(function(item,index){return item.id!==current.before[index].id;});
       if(cancel)items=current.before;
-      else if(changed){history.push({items:current.before,examplesNotice:current.examplesNotice});if(history.length>30)history.shift();}
+      else if(changed){history.push({items:current.before,examplesNotice:current.examplesNotice});if(history.length>30)history.shift();markDirty();}
+      if(cancel||!changed)refreshDirty();
       suppressClickUntil=performance.now()+400;render();focusItem(current.id,'drag');
       const position=items.findIndex(function(item){return item.id===current.id;});announce(cancel?'Move cancelled.':items[position].name+' placed at position '+(position+1)+'.');
     }
@@ -563,7 +730,7 @@
         $('export-description').textContent='Text selected. Press Ctrl+C on Windows or Command+C on Mac, then paste into a .txt file.';
       }
     });
-    render();
+    render();updateSharedUI();loadShared();
   })();
   </script>
 </body>

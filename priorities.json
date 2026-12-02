@@ -1,0 +1,118 @@
+{
+  "format": "annotation-priorities",
+  "version": 1,
+  "examplesNotice": true,
+  "items": [
+    {
+      "name": "Unpaved road / dirt track",
+      "hint": "طريق ترابي / مسار مركبات",
+      "included": true
+    },
+    {
+      "name": "Caravan / portable cabin",
+      "hint": "كرفان / غرفة متنقلة",
+      "included": true
+    },
+    {
+      "name": "Tent",
+      "hint": "خيمة",
+      "included": true
+    },
+    {
+      "name": "Pickup truck",
+      "hint": "بيك أب",
+      "included": true
+    },
+    {
+      "name": "Storage tank",
+      "hint": "خزان",
+      "included": true
+    },
+    {
+      "name": "Light-duty truck",
+      "hint": "دينا / شاحنة نقل خفيفة",
+      "included": true
+    },
+    {
+      "name": "Shipping container",
+      "hint": "حاوية شحن",
+      "included": true
+    },
+    {
+      "name": "Small boat",
+      "hint": "قارب / سفينة صغيرة",
+      "included": true
+    },
+    {
+      "name": "Large vessel",
+      "hint": "سفينة كبيرة",
+      "included": true
+    },
+    {
+      "name": "Cargo stockpile",
+      "hint": "بضائع مكدسة",
+      "included": true
+    },
+    {
+      "name": "Cargo ship",
+      "hint": "سفينة شحن",
+      "included": true
+    },
+    {
+      "name": "Solar panel",
+      "hint": "لوح طاقة شمسية",
+      "included": true
+    },
+    {
+      "name": "Building",
+      "hint": "مبنى",
+      "included": true
+    },
+    {
+      "name": "Tree",
+      "hint": "شجرة",
+      "included": true
+    },
+    {
+      "name": "Heavy truck",
+      "hint": "شاحنة ثقيلة",
+      "included": true
+    },
+    {
+      "name": "Paved road (asphalt)",
+      "hint": "طريق مسفلت",
+      "included": true
+    },
+    {
+      "name": "Bridge",
+      "hint": "جسر",
+      "included": true
+    },
+    {
+      "name": "Car",
+      "hint": "سيارة",
+      "included": true
+    },
+    {
+      "name": "Water body",
+      "hint": "مسطح مائي",
+      "included": true
+    },
+    {
+      "name": "Bus",
+      "hint": "حافلة",
+      "included": true
+    },
+    {
+      "name": "Parking area",
+      "hint": "موقف سيارات",
+      "included": true
+    },
+    {
+      "name": "Sports field",
+      "hint": "ملعب رياضي",
+      "included": true
+    }
+  ],
+  "savedAt": "2026-12-02T02:17:38Z"
+}
